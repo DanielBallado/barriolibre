@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#14222e">
 <style>body{margin:0}[hidden]{display:none!important}</style>
 <title>Barrio Libre</title>
-<meta name="claude:search" content="Juego 3D de mundo abierto para celular con historia de 6 misiones. Caminas y manejas por una ciudad portuaria con día y noche, haces entregas, corres carreras, escapas de la patrulla y mejoras tu coche. Controles táctiles y minimapa.">
+<meta name="claude:search" content="Juego 3D de mundo abierto para celular con historia de 7 misiones. Caminas y manejas por una ciudad portuaria con día y noche, haces entregas, corres carreras, escapas de la patrulla y mejoras tu coche. Controles táctiles y minimapa.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@500;700&display=swap">
 <style>
@@ -59,6 +59,12 @@ button:disabled{opacity:.5}
 #conectados{font-size:12px;opacity:.85}
 #nombre{font:700 16px Rubik,system-ui,sans-serif;text-align:center;padding:10px;border-radius:10px;border:2px solid var(--papel);background:var(--vidrio);color:var(--papel);width:min(260px,80vw);-webkit-user-select:text;user-select:text}
 #radio{position:absolute;right:calc(12px + var(--r));top:calc(186px + var(--t));width:42px;height:42px;border-radius:10px;font-size:18px}
+#telefono{position:absolute;right:calc(12px + var(--r));top:calc(236px + var(--t));width:42px;height:42px;border-radius:10px;font-size:18px}
+#telefono.nuevo{background:var(--rosa);box-shadow:0 0 16px rgba(255,46,136,.9)}
+#fono .carta{border-color:var(--rosa);background:rgba(22,10,42,.97)}
+.msg,.post{background:rgba(255,246,228,.09);border:1px solid rgba(255,46,136,.45);border-radius:12px;padding:9px 11px;font-size:14px;line-height:1.45;text-align:left}
+.msg b,.post b{color:var(--sol)}
+#fono-msgs,#fono-red{display:flex;flex-direction:column;gap:8px}
 .velo{position:fixed;inset:0;display:flex;align-items:flex-end;justify-content:center;padding:16px max(16px,var(--r)) calc(24px + var(--b)) max(16px,var(--l));background:rgba(8,14,22,.45)}
 .carta{width:100%;max-width:420px;max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:18px;border-radius:14px;background:rgba(14,26,36,.95);border:2px solid var(--sol)}
 .carta h2{margin:0;font:400 21px Bungee,Impact,sans-serif;color:var(--sol)}
@@ -78,6 +84,7 @@ button:disabled{opacity:.5}
   <canvas id="mapa" width="236" height="236" aria-label="Minimapa"></canvas>
   <button id="menu" aria-label="Taller y opciones">☰</button>
   <button id="radio" aria-label="Cambiar estación" hidden>📻</button>
+  <button id="telefono" aria-label="Teléfono y PuertoNet">📱</button>
   <div id="aviso" role="status"></div>
   <div id="tabla" class="caja" hidden></div>
   <button id="iniciar" hidden>INICIAR CARRERA</button>
@@ -94,10 +101,11 @@ button:disabled{opacity:.5}
 </div>
 <div id="dialogo" class="velo" hidden><div class="carta"><h2 id="d-t"></h2><b id="d-q"></b><p id="d-x"></p><button id="d-ok" class="grande"></button></div></div>
 <div id="charla" class="velo" hidden><div class="carta"><h2 id="c-t"></h2><p id="c-x"></p><div id="c-o" class="opciones"></div></div></div>
+<div id="fono" class="velo" hidden><div class="carta"><h2>📱 Mensajes</h2><div id="fono-msgs"></div><h2>🌴 PuertoNet</h2><div id="fono-red"></div><div class="opciones"><button id="fono-mara">Jugar como Mara</button><button id="fono-bruno">Jugar como Bruno</button><button id="fono-cerrar" class="grande">CERRAR</button></div></div></div>
 <div id="tienda" class="velo" hidden><div class="carta"><h2>Taller</h2><b id="t-dinero"></b><button id="t-motor"></button><button id="t-nitro"></button><button id="t-repara"></button><button id="t-clima"></button><button id="t-son"></button><button id="t-reinicia">Reiniciar historia</button><button id="t-cerrar" class="grande">VOLVER</button></div></div>
 <div id="inicio">
   <h1>BARRIO<br>LIBRE</h1>
-  <p>6 misiones en Puerto Bravo al atardecer: entregas, carreras, persecuciones y una noche de neón en el puerto. Gana dinero y mejora tu coche.</p>
+  <p>7 misiones en Puerto Bravo al atardecer: entregas, carreras, persecuciones y una noche de neón en el puerto. Gana dinero y mejora tu coche.</p>
   <p><b>Izquierda:</b> palanca para caminar o girar.<br><b>Derecha:</b> subir, acelerar y frenar.</p>
   <div id="elige" role="radiogroup" aria-label="Elige tu personaje"></div>
   <input id="nombre" maxlength="14" placeholder="Tu nombre" aria-label="Tu nombre" autocomplete="off">
@@ -803,6 +811,13 @@ const MISIONES=[
     est.s=lim(est.s+(d<10?dt*35:-dt*10),0,100);est.l=d>55?est.l+dt:0;if(d>=10&&d<=55)est.t-=dt;
     obj=`${d<10?'¡Muy cerca!':d>55?'¡La pierdes!':'Síguela'} · ${Math.ceil(est.t)} s · sospecha ${est.s|0}%`;
     if(est.s>=100)return falla('Te descubrieron');if(est.l>7)return falla('Se te escapó');if(est.t<=0)gana()}},
+ {titulo:'Atraco al malecón',quien:'El Güero',hora:1.8,premio:2000,
+  texto:'La joyería del malecón guarda la nómina del puerto. Entra al círculo, aguanta 20 segundos con la alarma sonando y sal de ahí. Bruno, esta es tuya.',
+  ini(){est={f:0,t:20};ir(cruce(4,2),'#ffcf3f')},
+  paso(dt){if(!est.f){obj='Ve a la joyería del malecón';if(cerca(6)){est.f=1;delito(9);aviso('¡Sonó la alarma!','var(--rosa)')}}
+    else if(est.f===1){if(cerca(9))est.t-=dt;obj=cerca(9)?`Aguanta en la joyería · ${Math.ceil(est.t)} s`:'¡Vuelve al círculo de la joyería!';
+      if(est.t<=0){est.f=2;ir(cruce(1,5),'#4fe08a');aviso('¡Tienes la nómina! Sal de ahí','var(--sol)');mensaje('El Güero','¡Eso! Ahora pierde a la patrulla y llega a la casa segura 🏠')}}
+    else{ir(cruce(1,5),'#4fe08a');obj=estrellas?'Pierde a la patrulla':'Llega a la casa segura';if(cerca(6)&&!estrellas)return gana()}}},
  {titulo:'Noche en el puerto',quien:'Comandante Reyes',hora:2,premio:3000,
   texto:'Hoy se acaba. Saca la bitácora del patio de contenedores. Los del puerto tienen patrullas compradas: piérdelas y llega a la casa segura.',
   ini(){est={f:0};ir(PUERTO)},
@@ -811,7 +826,13 @@ const MISIONES=[
 ];
 const LIBRE={titulo:'Calle libre',quien:'Doña Chela',hora:null,premio:0,texto:'Puerto Bravo es tuyo. Siguen cayendo entregas: entre más rápido, más pagan.',
   ini(){est={f:0};ir(lejos(60))},
-  paso(dt){if(!est.f){obj='Recoge el paquete';if(cerca()){ir(lejos(100),'#ff4f7b');est={f:1,t:Math.round(dist(posJugador(),punto)/7+18)};aviso('Paquete recogido')}}
+  paso(dt){if(!est.f){obj='Recoge el paquete';if(cerca()){ir(lejos(100),'#ff4f7b');est={f:1,t:Math.round(dist(posJugador(),punto)/7+18)};aviso('Paquete recogido');
+      entregasLibres++;
+      if(entregasLibres%2===1)charla('El paquete','Pesa más de lo normal y nadie te está viendo. Doña Chela confía en ti… pero $600 son $600.',[
+        ['Entregarlo como se debe',()=>mensaje('Doña Chela','Así me gusta. La confianza vale más que un paquete 💛')],
+        ['Quedarte el paquete (+$600)',()=>{dinero+=600;guarda();delito(6);
+          mensaje('Doña Chela','¿Dónde quedó mi paquete? ¡Te estoy viendo en PuertoNet! 📱');
+          aviso('+$600 · La patrulla te busca','var(--rosa)');est={f:0};ir(lejos(60))}]])}}
     else{est.t-=dt;obj=`Entrega · ${Math.ceil(est.t)} s`;if(cerca()){const p=100+Math.round(est.t)*5;dinero+=p;guarda();nota(990,.2);aviso('+$'+p,'var(--sol)');this.ini()}else if(est.t<=0){aviso('Entrega perdida','var(--rosa)');this.ini()}}}};
 let nm=lee('mision',0), pausa=true;
 // ---------- locales por dentro ----------
@@ -1000,6 +1021,68 @@ function etiqueta(texto){
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:lienzo(256,64,g=>{g.fillStyle='rgba(14,26,36,.8)';g.fillRect(0,0,256,64);g.fillStyle='#ffc83d';g.font='bold 32px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(texto,128,34,240)}),depthWrite:false}));
   s.scale.set(1.9,.48,1);escena.add(s);return s;
 }
+let entregasLibres=0, mensajes=[];
+try{mensajes=JSON.parse(localStorage.getItem('barrio-msgs')||'[]')}catch(e){mensajes=[]}
+if(!Array.isArray(mensajes))mensajes=[];
+function mensaje(quien,texto){
+  const ultimo=mensajes[mensajes.length-1];
+  if(ultimo&&ultimo.quien===quien&&ultimo.texto===texto)return;
+  mensajes.push({quien,texto});mensajes=mensajes.slice(-20);
+  try{localStorage.setItem('barrio-msgs',JSON.stringify(mensajes))}catch(e){}
+  $('telefono').classList.add('nuevo');
+}
+if(!mensajes.length){
+  mensaje('Doña Chela','Mara, Bruno: Puerto Bravo se mueve de noche. Revisen su teléfono 📱');
+  mensaje('El Güero','Si necesitan dinero rápido, ya saben dónde encontrarme 🏁');
+  mensaje('Sofía · Café Malecón','Aquí llegan todos los chismes del puerto ☕🌴');
+  $('telefono').classList.remove('nuevo');
+}
+const PROTAGONISTAS=[0,4,0,4,0,4,0];
+function cambiaProtagonista(i){
+  if(!jug||jug.m.pj===i)return;
+  jug.m.pj=i;miPj=i;try{localStorage.setItem('barrio-pj',i)}catch(e){}
+  cambiaPj(jug.m,i);
+}
+function pintaTelefono(){
+  const cajaM=$('fono-msgs');cajaM.textContent='';
+  for(const m of mensajes.slice(-8).reverse()){
+    const d=document.createElement('div');d.className='msg';
+    const b=document.createElement('b');b.textContent=m.quien+'  ';
+    d.append(b,document.createTextNode(m.texto));cajaM.append(d);
+  }
+  const posts=[
+    ['@malecon.bravo','Atardecer de neón sobre Puerto Bravo 🌴🌅 #BarrioLibre'],
+    ['@taqueria.elpuerto','Tacos al pastor hasta que salga el sol 🌮'],
+    ['@refacciones.bravo','¿Tu coche echa humo? Tráelo al taller 🔧']];
+  if(estrellas>=4)posts.unshift(['@puerto.alerta','🚁 ¡Helicóptero sobre la ciudad! ¿Qué pasó?']);
+  else if(estrellas>0)posts.unshift(['@puerto.alerta','🚔 Persecución en el malecón, ¡alguien va en vivo! 📱']);
+  if(nm>=MISIONES.length)posts.unshift(['@dona.chela','Puerto Bravo ya tiene dueños 💛🌴']);
+  const cajaR=$('fono-red');cajaR.textContent='';
+  for(const[quien,texto]of posts){
+    const d=document.createElement('div');d.className='post';
+    const b=document.createElement('b');b.textContent=quien+'  ';
+    d.append(b,document.createTextNode(texto));cajaR.append(d);
+  }
+  $('fono-mara').textContent=(jug.m.pj===0?'✔ ':'')+'Jugar como Mara';
+  $('fono-bruno').textContent=(jug.m.pj===4?'✔ ':'')+'Jugar como Bruno';
+}
+$('telefono').addEventListener('click',()=>{
+  if(pausa||!jugando)return;pausa=true;
+  eje.x=eje.y=0;pulsa.gas=pulsa.freno=pulsa.nitro=pulsa.derrape=false;
+  pintaTelefono();$('fono').hidden=false;$('telefono').classList.remove('nuevo');
+});
+$('fono-cerrar').addEventListener('click',()=>{$('fono').hidden=true;pausa=false});
+$('fono-mara').addEventListener('click',()=>{cambiaProtagonista(0);pintaTelefono();aviso('Ahora juegas como Mara')});
+$('fono-bruno').addEventListener('click',()=>{cambiaProtagonista(4);pintaTelefono();aviso('Ahora juegas como Bruno')});
+// casa segura: círculo verde donde guardar y reparar tu coche
+const CASA_SEGURA=cruce(1,5);
+{const anillo=new THREE.Mesh(new THREE.RingGeometry(5,6.2,36),
+  new THREE.MeshBasicMaterial({color:0x4fe08a,transparent:true,opacity:.75,side:THREE.DoubleSide,depthWrite:false}));
+ anillo.rotation.x=-Math.PI/2;anillo.position.set(CASA_SEGURA.x,.07,CASA_SEGURA.z);escena.add(anillo);
+ const rotulo=etiqueta('🏠 CASA SEGURA');rotulo.scale.set(5.2,1.3,1);
+ rotulo.position.set(CASA_SEGURA.x,4.6,CASA_SEGURA.z);
+ try{const guardado=JSON.parse(localStorage.getItem('barrio-casa')||'null');
+   if(guardado&&PALETA.includes(guardado.color))repinta(mio,guardado.color)}catch(e){}}
 function quitaModelo(o){if(!o.m)return;escena.remove(o.m);const k=personas.indexOf(o.m);if(k>=0)personas.splice(k,1);o.m=null}
 function quita(id){const o=otros.get(id);if(!o)return;quitaModelo(o);escena.remove(o.rotulo);o.rotulo.material.map.dispose();o.rotulo.material.dispose();otros.delete(id)}
 // ---------- conexión entre jugadores (Supabase Realtime, solo mensajes en vivo) ----------
@@ -1081,14 +1164,22 @@ function dialogo(titulo,quien,texto,boton){
 let alCerrar=null;
 function ofrece(boton,previo){
   const m=actual();
-  dialogo((nm<MISIONES.length?`${nm+1}/6 · `:'')+m.titulo,m.quien,(previo?previo+' ':'')+m.texto,boton||'VAMOS');
+  let quienJuega='';
+  if(nm<MISIONES.length&&modo==='historia'){
+    const prota=PROTAGONISTAS[nm];cambiaProtagonista(prota);
+    quienJuega=`Juegas como ${PJ[prota].n}. `;
+    if(boton!=='REINTENTAR')mensaje(m.quien,`Nueva misión: ${m.titulo}. ${m.texto}`);
+  }
+  dialogo((nm<MISIONES.length?`${nm+1}/${MISIONES.length} · `:'')+m.titulo,m.quien,(previo?previo+' ':'')+quienJuega+m.texto,boton||'VAMOS');
   alCerrar=()=>{limpiaMision();limpiaPolicia();golpes=0;if(m.hora!==null)horaMeta=m.hora;clima(m.titulo==='Sombra'||(!MISIONES[nm]&&Math.random()<.5));m.ini()};
 }
 function gana(){
   const m=actual();dinero+=m.premio;guarda();fanfarria();limpiaMision();limpiaPolicia();nm++;graba('mision',nm);
+  mensaje(m.quien,`Bien hecho. +$${m.premio.toLocaleString('es-MX')} 💛 Revisa tu teléfono.`);
   ofrece('SIGUIENTE',`✔ Misión cumplida, +$${m.premio.toLocaleString('es-MX')}. Puedes mejorar tu coche en ☰.`);
 }
-function falla(motivo){nota(180,.5);limpiaMision();limpiaPolicia();ofrece('REINTENTAR',`✘ ${motivo}.`)}
+function falla(motivo){nota(180,.5);mensaje(actual().quien,`Salió mal: ${motivo}. Inténtalo otra vez, tú puedes.`);
+  limpiaMision();limpiaPolicia();ofrece('REINTENTAR',`✘ ${motivo}.`)}
 let avisoT=0;
 function aviso(t,color){const e=$('aviso');e.textContent=t;e.style.color=color||'var(--papel)';avisoT=2.2}
 function delito(n){
@@ -1099,6 +1190,7 @@ function delito(n){
     const hay=coches.filter(c=>c.policia&&!c.bloqueo).length;
     for(let k=hay;k<estrellas;k++)siembra(nuevoCoche(0x1b2a4a,true));
     if(estrellas>=3)ponBloqueo();
+    if(estrellas>=4&&antes<4)mensaje('Comandante Reyes','Tenemos helicóptero sobre ti. Entrégate y nadie sale lastimado 🚁');
   }
 }
 function ponBloqueo(){
@@ -1191,6 +1283,12 @@ function actualiza(dt){
     c.x+=Math.sin(c.rumbo)*c.v*dt;c.z+=Math.cos(c.rumbo)*c.v*dt;
     if(empuja(c,1.5)){if(Math.abs(c.v)>12&&c.golpe<=0){delito(1);golpes++;c.dano=Math.min(100,(c.dano||0)+16);nota(90,.25);c.golpe=1;if(c.dano>=40)aviso('Tu coche echa humo · repáralo en ☰','var(--rosa)')}c.v*=Math.pow(.05,dt)}
     jug.x=c.x;jug.z=c.z;
+    if(dist(c,CASA_SEGURA)<7&&Math.abs(c.v)<2&&!c.enCasa){
+      c.enCasa=true;c.dano=0;
+      try{localStorage.setItem('barrio-casa',JSON.stringify({color:c.color,tipo:c.tipo}))}catch(e){}
+      aviso('🏠 Casa segura: coche guardado y reparado','var(--sol)');
+      mensaje('Doña Chela','Tu coche quedó guardado en la casa segura 🏠');
+    }else if(dist(c,CASA_SEGURA)>13)c.enCasa=false;
     if((c.dano||0)>=40){c.humoT=(c.humoT||0)-dt;
       if(c.humoT<=0){c.humoT=.14;const h=humos[iHumo++%humos.length];h.t=1;h.s.visible=true;
         h.s.material.color.set(0x555555);
@@ -1240,6 +1338,7 @@ function actualiza(dt){
     else if(arresto>1.6){
       const multa=Math.min(dinero,200);dinero-=multa;guarda();
       if(conduce){conduce.v=0;conduce=null;jug.m.visible=true}
+      mensaje('Comandante Reyes',`Detenido. Multa de $${multa}. Puerto Bravo te vio en vivo 📱`);
       limpiaPolicia();jug.x=linea(3)+5.8;jug.z=linea(3)+12;
       falla('Te detuvieron (multa $'+multa+')');return;
     }
