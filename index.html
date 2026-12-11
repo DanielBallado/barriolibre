@@ -338,8 +338,30 @@ const tSombra=lienzo(64,64,g=>{const d=g.createRadialGradient(32,32,4,32,32,32);
 const mSombra=new THREE.MeshBasicMaterial({map:tSombra,transparent:true,depthWrite:false});
 const gSombra=new THREE.PlaneGeometry(1,1);gSombra.rotateX(-Math.PI/2);
 function sombraPiso(g,w,d){const m=new THREE.Mesh(gSombra,mSombra);m.scale.set(w,1,d);m.position.y=.05;g.add(m)}
-const TIPOS={sedan:{n:'Sedán',acc:16,tope:28,giro:2.3},deportivo:{n:'Deportivo',acc:23,tope:35,giro:2.5},pickup:{n:'Camioneta',acc:13,tope:25,giro:1.9}};
+const TIPOS={sedan:{n:'Sedán',acc:16,tope:28,giro:2.3},deportivo:{n:'Deportivo',acc:23,tope:35,giro:2.5},pickup:{n:'Camioneta',acc:13,tope:25,giro:1.9},moto:{n:'Moto',acc:26,tope:38,giro:3.1}};
+function modeloMoto(color){
+  const g=new THREE.Group(), p=pintura(color);g.rotation.order='YXZ';sombraPiso(g,1.7,3.6);
+  cubo(.3,.38,1.8,p,0,.72,-.05,g);
+  cubo(.48,.42,.95,p,0,.98,.28,g);
+  cubo(.44,.17,1.05,mGoma,0,1.0,-.68,g);
+  cubo(.52,.48,.75,mGoma,0,.48,.05,g);
+  const horquilla=cubo(.13,1.25,.13,mCromo,0,.78,1.02,g);horquilla.rotation.x=.38;
+  cubo(.9,.08,.08,mGoma,0,1.32,.78,g);
+  cubo(.34,.28,.14,mFaro,0,1.08,1.14,g);
+  cubo(.3,.14,.1,mCalavera,0,.92,-1.28,g);
+  cubo(.15,.15,1.15,mCromo,.3,.42,-.6,g);
+  cubo(.5,.08,.7,p,0,1.18,1.02,g);
+  g.ruedas=[];
+  for(const z of[-1.08,1.18]){
+    const eje=new THREE.Group();eje.position.set(0,.43,z);g.add(eje);const r=new THREE.Group();eje.add(r);
+    const llanta=malla(gLlanta,mGoma,0,0,0,r);llanta.scale.set(.45,1,1);
+    for(const x of[-.09,.09]){const rin=malla(gRin,mRin,x,0,0,r,false);rin.rotation.y=x>0?Math.PI/2:-Math.PI/2}
+    r.delante=z>0;g.ruedas.push(r);
+  }
+  g.pintura=p;escena.add(g);return g;
+}
 function modeloCoche(color,policia,tipo){
+  if(tipo==='moto')return modeloMoto(color);
   const g=new THREE.Group(), p=pintura(color);sombraPiso(g,3.4,6.2);
   // parrilla, faldones, postes y manijas
   cubo(1.2,.16,.05,mGoma,0,.88,2.3,g);cubo(1.1,.03,.06,mCromo,0,.9,2.31,g);
@@ -519,6 +541,7 @@ jug={m:modeloPersona(0x9e2b3f,0x2b3f5c),x:linea(3)+5.8,z:linea(3)+12,a:0,t:0};
 jug.m.principal=true;jug.m.pj=miPj;
 jug.z+=azar(-9,2);jug.x+=azar(-.4,.4); // para no aparecer uno encima de otro
 const mio=nuevoCoche(0xff2e88,false,'sedan');mio.ia=false;mio.x=linea(3)+4;mio.z=linea(3)+17;
+const miMoto=nuevoCoche(0x00c2a8,false,'moto');miMoto.ia=false;miMoto.x=linea(3)+7;miMoto.z=linea(3)+17;miMoto.a=.3;
 for(let k=0;k<28;k++)siembra(nuevoCoche(elige([0xff8fa3,0xfdf0d5,0x7fe7dc,0xcdb4db,0xffd166,0x00c2a8,0xd8d8d6,0x1b1d22])));
 
 const peatones=[];
@@ -692,7 +715,7 @@ function huella(c,dt,derrapando){
   if(puntosDerrape>25)aviso('DERRAPANDO '+(puntosDerrape|0),'var(--sol)');
   if(tHumear<=0)nota(1500+Math.random()*300,.09);
   const fx=Math.sin(c.a),fz=Math.cos(c.a);
-  for(const lado of[-.9,.9]){
+  for(const lado of(c.tipo==='moto'?[0]:[-.9,.9])){
     const x=c.x-fx*1.4+fz*lado,z=c.z-fz*1.4-fx*lado;
     molde.position.set(x,.04,z);molde.rotation.y=c.rumbo;molde.scale.set(1,1,Math.max(.6,Math.abs(c.v)*dt*1.4));molde.updateMatrix();
     marcas.setMatrixAt(iMarca++%MARCAS,molde.matrix);
@@ -1082,7 +1105,7 @@ const CASA_SEGURA=cruce(1,5);
  const rotulo=etiqueta('🏠 CASA SEGURA');rotulo.scale.set(5.2,1.3,1);
  rotulo.position.set(CASA_SEGURA.x,4.6,CASA_SEGURA.z);
  try{const guardado=JSON.parse(localStorage.getItem('barrio-casa')||'null');
-   if(guardado&&PALETA.includes(guardado.color))repinta(mio,guardado.color)}catch(e){}}
+   if(guardado&&PALETA.includes(guardado.color))repinta(guardado.tipo==='moto'?miMoto:mio,guardado.color)}catch(e){}}
 function quitaModelo(o){if(!o.m)return;escena.remove(o.m);const k=personas.indexOf(o.m);if(k>=0)personas.splice(k,1);o.m=null}
 function quita(id){const o=otros.get(id);if(!o)return;quitaModelo(o);escena.remove(o.rotulo);o.rotulo.material.map.dispose();o.rotulo.material.dispose();otros.delete(id)}
 // ---------- conexión entre jugadores (Supabase Realtime, solo mensajes en vivo) ----------
@@ -1242,12 +1265,13 @@ function accion(){
   baseRumbo=null;
   if(conduce){
     if(Math.abs(conduce.v)>6){aviso('Frena para bajar');return}
-    const c=conduce;conduce=null;c.v=0;
+    const c=conduce;conduce=null;c.v=0;c.m.rotation.z=0;
     jug.x=c.x+Math.cos(c.a)*2.4;jug.z=c.z-Math.sin(c.a)*2.4;jug.a=c.a;empuja(jug,.6);jug.m.visible=true;
+    if(jug.m.cuerpo)jug.m.cuerpo.rotation.x=0;
   }else{
     const c=cercano();if(!c)return;
     if(c.ia){delito(1.5);c.ia=false}
-    conduce=c;c.v=0;c.rumbo=c.a;c.suelto=0;jug.m.visible=false;giroCam=0;
+    conduce=c;c.v=0;c.rumbo=c.a;c.suelto=0;jug.m.visible=c.tipo==='moto';giroCam=0;
     aviso(TIPOS[c.tipo].n+(EMISORAS[emisora]?' · 📻 '+EMISORAS[emisora].n:''));
   }
 }
@@ -1281,18 +1305,18 @@ function actualiza(dt){
     const cruzado=Math.abs(giraHacia(0,c.a-c.rumbo,9));
     huella(c,dt,cruzado>.14&&Math.abs(c.v)>7);
     c.x+=Math.sin(c.rumbo)*c.v*dt;c.z+=Math.cos(c.rumbo)*c.v*dt;
-    if(empuja(c,1.5)){if(Math.abs(c.v)>12&&c.golpe<=0){delito(1);golpes++;c.dano=Math.min(100,(c.dano||0)+16);nota(90,.25);c.golpe=1;if(c.dano>=40)aviso('Tu coche echa humo · repáralo en ☰','var(--rosa)')}c.v*=Math.pow(.05,dt)}
+    if(empuja(c,c.tipo==='moto'?.8:1.5)){if(Math.abs(c.v)>12&&c.golpe<=0){delito(1);golpes++;c.dano=Math.min(100,(c.dano||0)+16);nota(90,.25);c.golpe=1;if(c.dano>=40)aviso('Tu coche echa humo · repáralo en ☰','var(--rosa)')}c.v*=Math.pow(.05,dt)}
     jug.x=c.x;jug.z=c.z;
     if(dist(c,CASA_SEGURA)<7&&Math.abs(c.v)<2&&!c.enCasa){
       c.enCasa=true;c.dano=0;
       try{localStorage.setItem('barrio-casa',JSON.stringify({color:c.color,tipo:c.tipo}))}catch(e){}
-      aviso('🏠 Casa segura: coche guardado y reparado','var(--sol)');
-      mensaje('Doña Chela','Tu coche quedó guardado en la casa segura 🏠');
+      aviso('🏠 Casa segura: vehículo guardado y reparado','var(--sol)');
+      mensaje('Doña Chela','Tu vehículo quedó guardado en la casa segura 🏠');
     }else if(dist(c,CASA_SEGURA)>13)c.enCasa=false;
     if((c.dano||0)>=40){c.humoT=(c.humoT||0)-dt;
       if(c.humoT<=0){c.humoT=.14;const h=humos[iHumo++%humos.length];h.t=1;h.s.visible=true;
         h.s.material.color.set(0x555555);
-        h.s.position.set(c.x+Math.sin(c.a)*2.1,1.15,c.z+Math.cos(c.a)*2.1)}}
+        h.s.position.set(c.x+Math.sin(c.a)*(c.tipo==='moto'?1.1:2.1),1.15,c.z+Math.cos(c.a)*(c.tipo==='moto'?1.1:2.1))}}
   }else{
     huella(null,dt,false);
     const f=Math.hypot(ix,iy);
@@ -1307,15 +1331,17 @@ function actualiza(dt){
     if(dentro)limitaSala();else empuja(jug,.6);
     if(!dentro)for(const c of coches){const d=dist(c,jug);if(d<2.2&&d>.01){jug.x=c.x+(jug.x-c.x)/d*2.2;jug.z=c.z+(jug.z-c.z)/d*2.2}}
   }
-  jug.m.position.set(jug.x,0,jug.z);jug.m.rotation.y=jug.a;
+  jug.m.position.set(jug.x,conduce&&conduce.tipo==='moto'?.2:0,jug.z);
+  jug.m.rotation.y=conduce?conduce.a:jug.a;
+  if(jug.m.cuerpo)jug.m.cuerpo.rotation.x=conduce&&conduce.tipo==='moto'?.32:0;
   pasoMundo(dt);
 
   for(const c of coches){if(c!==conduce&&c.ia)mueveIA(c,dt);c.golpe-=dt}
   if(conduce)for(const o of coches){
     if(o===conduce)continue;
-    const dx=o.x-conduce.x,dz=o.z-conduce.z,d=Math.hypot(dx,dz);
-    if(d<3.1&&d>.01){
-      const k=(3.1-d)/2;o.x+=dx/d*k;o.z+=dz/d*k;conduce.x-=dx/d*k;conduce.z-=dz/d*k;empuja(o,1.4);
+    const dx=o.x-conduce.x,dz=o.z-conduce.z,d=Math.hypot(dx,dz), minD=conduce.tipo==='moto'?2.2:3.1;
+    if(d<minD&&d>.01){
+      const k=(minD-d)/2;o.x+=dx/d*k;o.z+=dz/d*k;conduce.x-=dx/d*k;conduce.z-=dz/d*k;empuja(o,1.4);
       if(Math.abs(conduce.v)>9&&conduce.golpe<=0){delito(o.policia?2:1);golpes++;conduce.dano=Math.min(100,(conduce.dano||0)+12);nota(110,.25);conduce.golpe=1;conduce.v*=.45}
     }
   }
@@ -1324,6 +1350,7 @@ function actualiza(dt){
     if(conduce&&p.caido<=0&&Math.abs(conduce.v)>5&&dist(p,conduce)<2.3){p.caido=3;golpes++;delito(3)}
   }
   for(const c of coches){c.m.position.set(c.x,0,c.z);c.m.rotation.y=c.a;
+    c.m.rotation.z=(c===conduce&&c.tipo==='moto')?-ix*lim(Math.abs(c.v)/22,0,1)*.5:0;
     const giro=c===conduce?-lim(eje.x+(teclas.KeyD||teclas.ArrowRight?1:0)-(teclas.KeyA||teclas.ArrowLeft?1:0),-1,1)*.45:0;
     for(const w of c.m.ruedas){w.rotation.x+=c.v*dt/.43;if(w.delante)w.parent.rotation.y=giro}
     if(c.policia){const on=estrellas>0&&(performance.now()/180|0)%2;c.m.rojo.visible=!on;c.m.azul.visible=!!on||!estrellas}}
@@ -1337,7 +1364,7 @@ function actualiza(dt){
     if(perdido>5+estrellas*1.5){limpiaPolicia();aviso('Los perdiste','var(--sol)')}
     else if(arresto>1.6){
       const multa=Math.min(dinero,200);dinero-=multa;guarda();
-      if(conduce){conduce.v=0;conduce=null;jug.m.visible=true}
+      if(conduce){conduce.v=0;conduce.m.rotation.z=0;conduce=null;jug.m.visible=true;if(jug.m.cuerpo)jug.m.cuerpo.rotation.x=0}
       mensaje('Comandante Reyes',`Detenido. Multa de $${multa}. Puerto Bravo te vio en vivo 📱`);
       limpiaPolicia();jug.x=linea(3)+5.8;jug.z=linea(3)+12;
       falla('Te detuvieron (multa $'+multa+')');return;
@@ -1458,6 +1485,7 @@ function ajusta(){
   tEscena.setSize(p.x,p.y);tA.setSize(p.x>>2,p.y>>2);tB.setSize(p.x>>2,p.y>>2);const w=innerWidth,h=$('juego').clientHeight||innerHeight;render.setSize(w,h,false);cam.aspect=w/h;cam.fov=cam.aspect<.8?68:56;cam.updateProjectionMatrix()}
 addEventListener('resize',ajusta);ajusta();
 for(let k=0;k<14;k++){const c=nuevoCoche(elige([0xff8fa3,0xfdf0d5,0x7fe7dc,0xffd166,0xcdb4db,0x00c2a8]));c.ia=false;const i=1+(k%5),j=(k*2+(k/7|0))%6;c.x=linea(i)+5.4;c.z=linea(j)+13+(k%3)*7}
+for(let k=0;k<8;k++){const c=nuevoCoche(elige(PALETA),false,'moto');c.ia=false;const i=(k*2+1)%7,j=(k*3+1)%6;c.x=linea(i)+6.2;c.z=linea(j)+10+(k%3)*9;c.a=azar(-.4,.4)}
 hora=horaMeta=actual().hora===null?0:actual().hora;ambiente();actual().ini();
 jug.m.position.set(jug.x,0,jug.z);
 for(const c of coches){c.m.position.set(c.x,0,c.z);c.m.rotation.y=c.a}
@@ -1537,7 +1565,7 @@ function tienda(){
   pon2('t-motor',motor<3?`Motor nivel ${motor+1} · $${PRECIOS[motor]}`:'Motor al máximo');$('t-motor').disabled=motor>=3||dinero<PRECIOS[motor];
   pon2('t-nitro',nitro?'Nitro instalado':'Nitro · $1000');$('t-nitro').disabled=!!nitro||dinero<1000;
   const cocheTaller=ultimo||mio, costoRepara=Math.round((cocheTaller.dano||0)*4);
-  pon2('t-repara',costoRepara?`Reparar coche (${Math.round(cocheTaller.dano)}% daño) · $${costoRepara}`:'Coche sin daño');
+  pon2('t-repara',costoRepara?`Reparar vehículo (${Math.round(cocheTaller.dano)}% daño) · $${costoRepara}`:'Vehículo sin daño');
   $('t-repara').disabled=!costoRepara||dinero<costoRepara;
   pon2('t-clima',llueve?'Clima: lluvia':'Clima: despejado');
   pon2('t-son',mudo?'Sonido: no':'Sonido: sí');
