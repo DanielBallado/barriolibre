@@ -1154,15 +1154,10 @@ async function conecta(){
 }
 function pintaConexion(){
   const e=$('conectados');
-  if(modo!=='carrera'){e.textContent=jugando?'👤 Historia: juegas solo':'';return}
   if(!room||!room.connected()){e.textContent=jugando?'👤 Jugando solo':'';return}
-  e.textContent=`👥 ${otros.size+1} en la carrera`;
+  e.textContent=`👥 ${otros.size+1} en la ciudad`;
 }
 function red(dt,t){
-  if(modo!=='carrera'){
-    if(otros.size)for(const id of[...otros.keys()])quita(id);
-    pintaConexion();return;
-  }
   if(!room)return;
   if(jugando&&t-ultimoEnvio>90){
     ultimoEnvio=t;const p=posJugador(), r=v=>Math.round(v*100)/100;
@@ -1572,7 +1567,14 @@ $('correr').addEventListener('click',()=>{
 $('iniciar').addEventListener('click',nuevaCarrera);
 $('salir').addEventListener('click',()=>location.reload());
 $('jugar').addEventListener('click',()=>{
-  miNombre=$('nombre').value.trim().slice(0,14);try{localStorage.setItem('barrio-nombre',miNombre)}catch(e){}$('inicio').hidden=true;jugando=true;iniciaAudio();ofrece()});
+  miNombre=$('nombre').value.trim().slice(0,14);try{localStorage.setItem('barrio-nombre',miNombre)}catch(e){}
+  const esquinas=[[3,3],[1,1],[5,1],[1,4],[5,4],[3,5],[5,2],[1,2]];
+  let semilla=0;for(const ch of(room&&room.yo||'x'))semilla+=ch.charCodeAt(0);
+  const[i,j]=esquinas[semilla%esquinas.length];
+  jug.x=linea(i)+5.8;jug.z=linea(j)+12;jug.a=0;camA=0;
+  mio.x=linea(i)+4;mio.z=linea(j)+17;mio.a=0;mio.v=0;
+  miMoto.x=linea(i)+7;miMoto.z=linea(j)+17;miMoto.a=.3;miMoto.v=0;
+  $('inicio').hidden=true;jugando=true;iniciaAudio();ofrece()});
 $('d-ok').addEventListener('click',()=>{$('dialogo').hidden=true;pausa=false;if(alCerrar){const f=alCerrar;alCerrar=null;f()}});
 const PRECIOS=[600,1500,3000];
 function tienda(){
