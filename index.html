@@ -1124,21 +1124,24 @@ const SUPABASE_CLAVE='sb_publishable_09ccweQ6Lok2Cn-LemoVrQ_hvLpM3jo';
 function salaSupabase(){
   if(!window.supabase)return null;
   const sala=(new URLSearchParams(location.search).get('sala')||'ciudad').replace(/[^a-zA-Z0-9-]/g,'').slice(0,30);
-  const yo=Math.random().toString(36).slice(2,10), vecinos=new Map();
+  let yo='';try{yo=localStorage.getItem('barrio-id')||''}catch(e){}
+  if(!yo){yo=Math.random().toString(36).slice(2,10);try{localStorage.setItem('barrio-id',yo)}catch(e){}}
+  const vecinos=new Map();
   const cliente=window.supabase.createClient(SUPABASE_URL,SUPABASE_CLAVE,{auth:{persistSession:false,autoRefreshToken:false}});
   const canal=cliente.channel('barrio-libre:'+sala,{config:{broadcast:{self:false}}});
   let listo=false, enviado='', cuando=0;
   const manda=(event,payload)=>{if(listo)canal.send({type:'broadcast',event,payload}).catch(()=>{})};
   canal.on('broadcast',{event:'p'},({payload:m})=>{
-    if(!m||typeof m.id!=='string'||!m.s||(vecinos.size>=12&&!vecinos.has(m.id)))return;
+    if(!m||typeof m.id!=='string'||m.id===yo||!m.s||(vecinos.size>=12&&!vecinos.has(m.id)))return;
     vecinos.set(m.id,{peer:m.id.slice(0,16),sameTab:false,presence:m.s,visto:Date.now()});
   }).on('broadcast',{event:'adios'},({payload:m})=>{if(m)vecinos.delete(m.id)})
     .subscribe(estado=>{listo=estado==='SUBSCRIBED';pintaConexion()});
   addEventListener('pagehide',()=>manda('adios',{id:yo}));
+  addEventListener('beforeunload',()=>manda('adios',{id:yo}));
   return{
     yo,
     connected:()=>listo,
-    peers(){const ahora=Date.now();for(const[id,v]of vecinos)if(ahora-v.visto>4000)vecinos.delete(id);return[...vecinos.values()]},
+    peers(){const ahora=Date.now();for(const[id,v]of vecinos)if(ahora-v.visto>3000)vecinos.delete(id);return[...vecinos.values()]},
     presence(s){
       // entre más jugadores, menos mensajes por segundo (para no pasar el plan gratuito)
       const n=vecinos.size+1, ahora=Date.now(), texto=JSON.stringify(s);
@@ -1167,6 +1170,7 @@ function red(dt,t){
   const vivos=new Set();
   for(const par of room.peers()){
     const s=par.presence;if(par.sameTab||!s||s.j!==1||(s.m||'historia')!==modo||vivos.size>=7)continue;
+    if(miNombre&&typeof s.n==='string'&&s.n.trim()===miNombre)continue;
     vivos.add(par.peer);
     let o=otros.get(par.peer);
     const nombre=(typeof s.n==='string'&&s.n.trim()?s.n:'Jugador').slice(0,14);
