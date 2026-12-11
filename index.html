@@ -20,17 +20,17 @@ html,body{height:100%;overflow:hidden;background:var(--noche);color:var(--papel)
 #juego canvas#c{display:block;width:100%;height:100%}
 .caja{position:absolute;background:var(--vidrio);border-radius:10px}
 #info{top:calc(10px + var(--t));left:calc(12px + var(--l));padding:8px 12px;max-width:calc(100% - 150px);pointer-events:none}
-#dinero{font-family:Bungee,Impact,sans-serif;font-size:22px;color:var(--sol);font-variant-numeric:tabular-nums}
-#estrellas{font-size:18px;letter-spacing:3px;color:var(--rosa)}
+#dinero{font-family:Bungee,Impact,sans-serif;font-size:19px;color:var(--sol);font-variant-numeric:tabular-nums}
+#estrellas{font-size:15px;letter-spacing:3px;color:var(--rosa)}
 #mision{font-size:13px;font-weight:500;line-height:1.35;font-variant-numeric:tabular-nums}
-#mapa{position:absolute;top:calc(10px + var(--t));right:calc(12px + var(--r));width:118px;height:118px;border-radius:50%;border:3px solid var(--rosa);box-shadow:0 0 14px rgba(255,46,136,.75),inset 0 0 12px rgba(0,194,168,.5);background:var(--agua);pointer-events:none}
+#mapa{position:absolute;top:calc(10px + var(--t));right:calc(12px + var(--r));width:96px;height:96px;border-radius:50%;border:3px solid var(--rosa);box-shadow:0 0 14px rgba(255,46,136,.75),inset 0 0 12px rgba(0,194,168,.5);background:var(--agua);pointer-events:none}
 #aviso{position:absolute;left:50%;top:30%;transform:translateX(-50%);width:max-content;max-width:90%;text-align:center;font-family:Bungee,Impact,sans-serif;font-size:22px;text-shadow:0 2px 0 var(--noche),0 0 12px var(--noche);pointer-events:none}
-#stick{position:absolute;left:calc(22px + var(--l));bottom:calc(30px + var(--b));width:128px;height:128px;border-radius:50%;background:var(--vidrio);border:2px solid rgba(255,246,228,.45);touch-action:none}
-#perilla{position:absolute;left:36px;top:36px;width:52px;height:52px;border-radius:50%;background:var(--papel);pointer-events:none}
-#botones{position:absolute;right:calc(18px + var(--r));bottom:calc(28px + var(--b));display:grid;grid-template-columns:78px 78px;gap:10px;justify-items:center;align-items:end}
+#stick{position:absolute;left:calc(18px + var(--l));bottom:calc(24px + var(--b));width:104px;height:104px;opacity:.92;border-radius:50%;background:var(--vidrio);border:2px solid rgba(255,246,228,.45);touch-action:none}
+#perilla{position:absolute;left:30px;top:30px;width:44px;height:44px;border-radius:50%;background:var(--papel);pointer-events:none}
+#botones{position:absolute;right:calc(12px + var(--r));bottom:calc(20px + var(--b));display:grid;grid-template-columns:62px 62px;gap:8px;justify-items:center;align-items:end}
 button{font-family:Bungee,Impact,sans-serif;color:var(--papel);border:2px solid var(--papel);background:var(--vidrio);cursor:pointer;touch-action:none}
 button:focus-visible{outline:3px solid var(--sol);outline-offset:3px}
-#botones button{width:78px;height:78px;border-radius:50%;font-size:12px;padding:0}
+#botones button{width:62px;height:62px;border-radius:50%;font-size:11px;padding:0;opacity:.92}
 #botones button.on{background:var(--papel);color:var(--noche)}
 #accion{grid-column:2;grid-row:1;background:var(--agua)!important}
 #gas{grid-column:2;grid-row:3;background:var(--rosa)!important}
@@ -45,21 +45,21 @@ h1{margin:0;font-family:Bungee,Impact,sans-serif;font-weight:400;font-size:clamp
 button:disabled{opacity:.5}
 #iniciar{position:absolute;left:50%;transform:translateX(-50%);top:calc(240px + var(--t));padding:14px 22px;border-radius:12px;background:var(--rosa);font-size:17px;white-space:nowrap}
 #tabla{left:50%;transform:translateX(-50%);top:calc(300px + var(--t));padding:10px 16px;white-space:pre;font-size:14px;line-height:1.6;pointer-events:none}
-#salir{position:absolute;right:calc(12px + var(--r));top:calc(136px + var(--t));width:42px;height:42px;border-radius:10px;font-size:18px}
+#salir{position:absolute;right:calc(12px + var(--r));top:calc(114px + var(--t));width:38px;height:38px;border-radius:10px;font-size:18px}
 #elige{display:grid;grid-template-columns:repeat(3,92px);gap:8px;justify-content:center}
 #elige button{padding:2px 2px 5px;border-radius:10px;font-size:11px;border-color:rgba(255,246,228,.35)}
 #elige button[aria-checked="true"]{border-color:var(--sol);background:rgba(255,200,61,.22);color:var(--sol)}
 #elige img{display:block;width:100%;height:96px;object-fit:contain}
 #inicio{overflow:auto;justify-content:safe center;gap:10px}
 #inicio h1{font-size:clamp(34px,10vw,64px)}
-#menu{position:absolute;right:calc(12px + var(--r));top:calc(136px + var(--t));width:42px;height:42px;border-radius:10px;font-size:18px}
+#menu{position:absolute;right:calc(12px + var(--r));top:calc(114px + var(--t));width:38px;height:38px;border-radius:10px;font-size:18px}
 #nitro{grid-column:2;grid-row:2;background:#7a3fd1!important}
 #derrape{grid-column:1;grid-row:2;font-size:10px!important;border-color:var(--sol)!important}
 #usar{grid-column:1;grid-row:1;background:#2f8f5b!important}
 #conectados{font-size:12px;opacity:.85}
 #nombre{font:700 16px Rubik,system-ui,sans-serif;text-align:center;padding:10px;border-radius:10px;border:2px solid var(--papel);background:var(--vidrio);color:var(--papel);width:min(260px,80vw);-webkit-user-select:text;user-select:text}
-#radio{position:absolute;right:calc(12px + var(--r));top:calc(186px + var(--t));width:42px;height:42px;border-radius:10px;font-size:18px}
-#telefono{position:absolute;right:calc(12px + var(--r));top:calc(236px + var(--t));width:42px;height:42px;border-radius:10px;font-size:18px}
+#radio{position:absolute;right:calc(12px + var(--r));top:calc(158px + var(--t));width:38px;height:38px;border-radius:10px;font-size:18px}
+#telefono{position:absolute;right:calc(12px + var(--r));top:calc(202px + var(--t));width:38px;height:38px;border-radius:10px;font-size:18px}
 #telefono.nuevo{background:var(--rosa);box-shadow:0 0 16px rgba(255,46,136,.9)}
 #fono .carta{border-color:var(--rosa);background:rgba(22,10,42,.97)}
 .msg,.post{background:rgba(255,246,228,.09);border:1px solid rgba(255,46,136,.45);border-radius:12px;padding:9px 11px;font-size:14px;line-height:1.45;text-align:left}
@@ -74,6 +74,16 @@ button:disabled{opacity:.5}
 .carta button:disabled{opacity:.4}
 .opciones{display:flex;flex-direction:column;gap:10px}
 .carta .grande{background:var(--rosa);font-size:18px}
+@media (max-height:520px){
+#botones{grid-template-columns:54px 54px;gap:7px;bottom:calc(12px + var(--b))}
+#botones button{width:54px;height:54px;font-size:10px}
+#stick{width:88px;height:88px;bottom:calc(14px + var(--b))}
+#perilla{left:25px;top:25px;width:38px;height:38px}
+#mapa{width:76px;height:76px}
+#menu,#salir{top:calc(92px + var(--t))}
+#radio{top:calc(134px + var(--t))}
+#telefono{top:calc(176px + var(--t))}
+}
 </style>
 
 </head>
@@ -1144,10 +1154,15 @@ async function conecta(){
 }
 function pintaConexion(){
   const e=$('conectados');
+  if(modo!=='carrera'){e.textContent=jugando?'👤 Historia: juegas solo':'';return}
   if(!room||!room.connected()){e.textContent=jugando?'👤 Jugando solo':'';return}
-  e.textContent=`👥 ${otros.size+1} en la ciudad`;
+  e.textContent=`👥 ${otros.size+1} en la carrera`;
 }
 function red(dt,t){
+  if(modo!=='carrera'){
+    if(otros.size)for(const id of[...otros.keys()])quita(id);
+    pintaConexion();return;
+  }
   if(!room)return;
   if(jugando&&t-ultimoEnvio>90){
     ultimoEnvio=t;const p=posJugador(), r=v=>Math.round(v*100)/100;
@@ -1239,7 +1254,7 @@ function leeStick(e){
   const r=stick.getBoundingClientRect();
   let x=(e.clientX-r.left-r.width/2)/48, y=(e.clientY-r.top-r.height/2)/48;
   const d=Math.hypot(x,y);if(d>1){x/=d;y/=d}
-  eje.x=x;eje.y=y;$('perilla').style.transform=`translate(${x*40}px,${y*40}px)`;
+  eje.x=x;eje.y=y;$('perilla').style.transform=`translate(${x*30}px,${y*30}px)`;
 }
 stick.addEventListener('pointerdown',e=>{idStick=e.pointerId;stick.setPointerCapture(e.pointerId);leeStick(e)});
 stick.addEventListener('pointermove',e=>{if(e.pointerId===idStick)leeStick(e)});
@@ -1449,7 +1464,7 @@ function hud(dt){
   avisoT-=dt;if(avisoT<=0)pon('aviso','');else cache.aviso=undefined;
   const u=rotuloUsar(), bu=$('usar');bu.hidden=!u;pon('usar',u);
   const b=$('accion');b.hidden=!(conduce||cercano());pon('accion',conduce?'BAJAR':'SUBIR');
-  $('freno').hidden=!conduce;$('derrape').hidden=!conduce;$('radio').hidden=!conduce;$('nitro').hidden=!(conduce&&nitro);$('nitro').style.opacity=.35+energia*.65;pon('gas',conduce?'GAS':'CORRE');
+  $('freno').hidden=!conduce;$('derrape').hidden=!conduce;$('radio').hidden=!conduce;$('telefono').hidden=!!conduce;$('nitro').hidden=!(conduce&&nitro);$('nitro').style.opacity=.35+energia*.65;pon('gas',conduce?'GAS':'CORRE');
 }
 
 // ---------- cámara de cine: resplandor, color y viñeta ----------
