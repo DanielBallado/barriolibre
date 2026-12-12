@@ -399,7 +399,8 @@ const mSombra=new THREE.MeshBasicMaterial({map:tSombra,transparent:true,depthWri
 const gSombra=new THREE.PlaneGeometry(1,1);gSombra.rotateX(-Math.PI/2);
 function sombraPiso(g,w,d){const m=new THREE.Mesh(gSombra,mSombra);m.scale.set(w,1,d);m.position.y=.05;g.add(m)}
 const TIPOS={sedan:{n:'Sedán',acc:11,tope:23,giro:2.3},deportivo:{n:'Deportivo',acc:15,tope:28,giro:2.5},pickup:{n:'Camioneta',acc:9,tope:21,giro:1.9},moto:{n:'Moto',acc:17,tope:31,giro:3.1},
- ferrari:{n:'Ferrari',acc:16,tope:30,giro:2.6},porsche:{n:'Porsche',acc:15,tope:29,giro:2.85},lambo:{n:'Lamborghini',acc:17,tope:31,giro:2.5}};
+ ferrari:{n:'Ferrari',acc:16,tope:30,giro:2.6},porsche:{n:'Porsche',acc:15,tope:29,giro:2.85},lambo:{n:'Lamborghini',acc:17,tope:31,giro:2.5},
+ cheetah:{n:'Cheetah 95',acc:15,tope:29,giro:2.55},lowrider:{n:'Lowrider',acc:10,tope:23,giro:2.1},clasico:{n:'Clásico descapotable',acc:12,tope:25,giro:2.3}};
 const SUPERS={
  ferrari:{
   cuerpo:perfil(s=>{s.moveTo(-2.42,.34);s.lineTo(-2.14,.34);s.absarc(-1.46,.38,.68,Math.PI,0,true);s.lineTo(.8,.34);
@@ -417,7 +418,23 @@ const SUPERS={
   cuerpo:perfil(s=>{s.moveTo(-2.44,.34);s.lineTo(-2.16,.34);s.absarc(-1.48,.38,.68,Math.PI,0,true);s.lineTo(.78,.34);
    s.absarc(1.46,.38,.68,Math.PI,0,true);s.lineTo(2.6,.38);s.lineTo(2.4,.56);s.lineTo(.75,.86);
    s.lineTo(-1.95,.96);s.lineTo(-2.44,.84);s.lineTo(-2.44,.34)},2.14,.06),
-  vidrio:perfil(s=>{s.moveTo(-1.45,.88);s.lineTo(-.92,1.27);s.lineTo(-.02,1.29);s.lineTo(.88,.84);s.lineTo(-1.45,.88)},1.62,.05)}
+  vidrio:perfil(s=>{s.moveTo(-1.45,.88);s.lineTo(-.92,1.27);s.lineTo(-.02,1.29);s.lineTo(.88,.84);s.lineTo(-1.45,.88)},1.62,.05)},
+ cheetah:{
+  cuerpo:perfil(s=>{s.moveTo(-2.4,.36);s.lineTo(-2.12,.36);s.absarc(-1.46,.4,.66,Math.PI,0,true);s.lineTo(.8,.36);
+   s.absarc(1.46,.4,.66,Math.PI,0,true);s.lineTo(2.56,.4);s.lineTo(2.44,.56);s.lineTo(.85,.82);
+   s.lineTo(-1.95,.92);s.lineTo(-2.4,.84);s.lineTo(-2.4,.36)},2.08,.05),
+  vidrio:perfil(s=>{s.moveTo(-1.4,.84);s.lineTo(-.9,1.22);s.lineTo(0,1.24);s.lineTo(.9,.8);s.lineTo(-1.4,.84)},1.6,.05)},
+ lowrider:{
+  cuerpo:perfil(s=>{s.moveTo(-2.5,.4);s.lineTo(-2.16,.4);s.absarc(-1.48,.44,.68,Math.PI,0,true);s.lineTo(.8,.4);
+   s.absarc(1.48,.44,.68,Math.PI,0,true);s.lineTo(2.5,.46);s.quadraticCurveTo(2.56,.66,2.34,.78);
+   s.lineTo(.9,.88);s.lineTo(-2.34,.92);s.quadraticCurveTo(-2.54,.8,-2.5,.4)},1.98,.09),
+  vidrio:perfil(s=>{s.moveTo(-1.55,.88);s.quadraticCurveTo(-1.3,1.34,-.7,1.38);s.lineTo(.25,1.38);
+   s.quadraticCurveTo(.75,1.3,1.0,.86);s.lineTo(-1.55,.88)},1.7,.07)},
+ clasico:{
+  cuerpo:perfil(s=>{s.moveTo(-2.48,.42);s.lineTo(-2.14,.42);s.absarc(-1.46,.46,.68,Math.PI,0,true);s.lineTo(.8,.42);
+   s.absarc(1.48,.46,.68,Math.PI,0,true);s.lineTo(2.48,.48);s.quadraticCurveTo(2.56,.68,2.3,.8);
+   s.lineTo(.95,.9);s.lineTo(-2.3,.94);s.quadraticCurveTo(-2.52,.82,-2.48,.42)},1.96,.1),
+  vidrio:perfil(s=>{s.moveTo(.55,.88);s.lineTo(.95,.86);s.lineTo(.72,1.3);s.lineTo(.42,1.3);s.lineTo(.55,.88)},1.66,.04)}
 };
 function modeloMoto(color){
   const g=new THREE.Group(), p=pintura(color);g.rotation.order='YXZ';sombraPiso(g,1.7,3.6);
@@ -458,8 +475,13 @@ function modeloCoche(color,policia,tipo){
   const caj=malla(sup?sup.cuerpo:gCarroceria,p,0,0,0,g), vid=malla(sup?sup.vidrio:gVidrios,mCristal,0,0,0,g),
         tec=sup?null:malla(gTecho,policia?pintura(0xf2f2f2):p,0,0,0,g);
   if(sup){
-    for(const x of[-1.03,1.03])cubo(.06,.18,1.9,mGoma,x,.4,-.05,g);
-    cubo(1.25,.07,1.15,mGoma,0,tipo==='porsche'?1.39:1.3,-.15,g);
+    if(tipo==='lowrider'||tipo==='clasico'){
+      for(const x of[-1.0,1.0])cubo(.05,.07,3.6,mCromo,x,.62,0,g);
+    }else{
+      for(const x of[-1.03,1.03])cubo(.06,.18,1.9,mGoma,x,.4,-.05,g);
+    }
+    if(tipo!=='cheetah'&&tipo!=='clasico')
+      cubo(1.25,.07,1.15,mGoma,0,tipo==='porsche'?1.39:tipo==='lowrider'?1.38:1.3,-.15,g);
     if(tipo==='ferrari'){
       cubo(1.65,.22,.09,mGoma,0,.5,2.5,g);
       for(const x of[-.55,0,.55])cubo(.07,.2,.1,p,x,.5,2.52,g);
@@ -496,6 +518,38 @@ function modeloCoche(color,policia,tipo){
       for(const x of[-.64,.64])cubo(.09,.32,.12,mGoma,x,1.02,-2.2,g);
       cubo(.54,.2,.12,mCromo,0,.44,-2.5,g);
       for(let k=0;k<3;k++)cubo(1.2,.04,.28,mGoma,0,.98,-1.8+k*.24,g);
+    }
+    if(tipo==='cheetah'){
+      cubo(.5,.05,3.4,mat(0xd81f3c),0,.9,.55,g);
+      for(const x of[-.68,.68]){
+        cubo(.42,.22,.34,p,x,.72,2.3,g);
+        cubo(.3,.26,.07,mFaro,x,.74,2.48,g);
+        for(let k=0;k<4;k++)cubo(.05,.07,1.15,p,x*1.54,.58+k*.11,-.55,g);
+        cubo(.05,.44,1.15,mGoma,x*1.52,.72,-.55,g);
+        cubo(.05,.09,3.2,mat(0xd81f3c),x*1.54,.5,.2,g);
+      }
+      cubo(1.75,.16,.07,mCalavera,0,.78,-2.42,g);
+      for(let k=0;k<3;k++)cubo(1.8,.04,.05,mGoma,0,.66+k*.12,-2.44,g);
+    }
+    if(tipo==='lowrider'){
+      cubo(1.9,.18,.14,mCromo,0,.52,2.52,g);
+      cubo(1.9,.18,.14,mCromo,0,.56,-2.52,g);
+      for(const x of[-.66,.66]){
+        cubo(.34,.3,.08,mFaro,x,.72,2.48,g);
+        cubo(.4,.14,.07,mCalavera,x,.76,-2.52,g);
+        cubo(.05,.05,3.4,mat(0xffffff),x*1.52,.8,0,g);
+      }
+      cubo(1.2,.3,.08,mGoma,0,.66,2.5,g);
+    }
+    if(tipo==='clasico'){
+      cubo(1.55,.34,2.0,mat(0xd9b98a),0,.88,-.55,g);
+      for(const x of[-.42,.42])cubo(.62,.5,.18,mat(0xb98a5a),x,1.05,-1.05,g);
+      cubo(1.85,.16,.13,mCromo,0,.54,2.5,g);
+      cubo(1.85,.16,.13,mCromo,0,.58,-2.5,g);
+      for(const x of[-.66,.66]){
+        cubo(.36,.32,.08,mFaro,x,.74,2.46,g);
+        cubo(.42,.14,.07,mCalavera,x,.78,-2.5,g);
+      }
     }
   }
   if(tipo==='deportivo'){caj.scale.y=.9;caj.position.y=.02;for(const m of[vid,tec]){m.scale.set(.96,.78,.92);m.position.set(0,.21,-.12)}
@@ -631,7 +685,7 @@ function azarMundo(){semillaMundo|=0;semillaMundo=semillaMundo+0x6D2B79F5|0;
 const eligeMundo=a=>a[azarMundo()*a.length|0];
 const entreMundo=(a,b)=>a+azarMundo()*(b-a);
 function nuevoCoche(color,policia,tipo){
-  tipo=policia?'sedan':tipo||elige(['ferrari','porsche','lambo','ferrari','porsche','lambo','pickup']);
+  tipo=policia?'sedan':tipo||elige(['ferrari','porsche','lambo','cheetah','lowrider','clasico','pickup']);
   const c={tipo,color,m:modeloCoche(color,policia,tipo),x:0,z:0,a:0,v:0,policia,ia:true,i:0,j:0,d:0,golpe:0,claxon:azar(1,5),dano:0};
   coches.push(c);return c;
 }
@@ -697,7 +751,7 @@ jug.m.principal=true;jug.m.pj=miPj;
 jug.z+=azar(-9,2);jug.x+=azar(-.4,.4); // para no aparecer uno encima de otro
 const mio=nuevoCoche(0xff2e88,false,'ferrari');mio.ia=false;mio.x=linea(3)+4;mio.z=linea(3)+17;
 const miMoto=nuevoCoche(0x00c2a8,false,'moto');miMoto.ia=false;miMoto.x=linea(3)+7;miMoto.z=linea(3)+17;miMoto.a=.3;
-for(let k=0;k<28;k++){const c=nuevoCoche(eligeMundo([0xd81f3c,0xffd166,0xff7a00,0x9be15d,0x1b6fd8,0xfdf0d5,0x1b1d22,0xff2e88]),false,eligeMundo(['ferrari','porsche','lambo','ferrari','porsche','lambo','pickup']));
+for(let k=0;k<28;k++){const c=nuevoCoche(eligeMundo([0xd81f3c,0xffd166,0xff7a00,0x9be15d,0x1b6fd8,0xfdf0d5,0x1b1d22,0xff2e88]),false,eligeMundo(['ferrari','porsche','lambo','cheetah','lowrider','clasico','pickup']));
   c.eid=k;siembra(c,azarMundo)}
 
 const peatones=[];
@@ -1728,7 +1782,7 @@ function ajusta(){
   const p=new THREE.Vector2(innerWidth,$('juego').clientHeight||innerHeight).multiplyScalar(render.getPixelRatio()).floor();
   tEscena.setSize(p.x,p.y);tA.setSize(p.x>>2,p.y>>2);tB.setSize(p.x>>2,p.y>>2);const w=innerWidth,h=$('juego').clientHeight||innerHeight;render.setSize(w,h,false);cam.aspect=w/h;cam.fov=cam.aspect<.8?68:56;cam.updateProjectionMatrix()}
 addEventListener('resize',ajusta);ajusta();
-for(let k=0;k<14;k++){const c=nuevoCoche(eligeMundo([0xd81f3c,0xffd166,0xff7a00,0x9be15d,0x1b6fd8,0xfdf0d5,0xff2e88]),false,eligeMundo(['ferrari','porsche','lambo','ferrari','porsche','lambo']));c.eid=100+k;c.ia=false;const i=1+(k%5),j=(k*2+(k/7|0))%6;c.x=linea(i)+5.4;c.z=linea(j)+13+(k%3)*7}
+for(let k=0;k<14;k++){const c=nuevoCoche(eligeMundo([0xd81f3c,0xffd166,0xff7a00,0x9be15d,0x1b6fd8,0xfdf0d5,0xff2e88]),false,eligeMundo(['ferrari','porsche','lambo','cheetah','lowrider','clasico']));c.eid=100+k;c.ia=false;const i=1+(k%5),j=(k*2+(k/7|0))%6;c.x=linea(i)+5.4;c.z=linea(j)+13+(k%3)*7}
 for(let k=0;k<8;k++){const c=nuevoCoche(eligeMundo(PALETA),false,'moto');c.eid=200+k;c.ia=false;const i=(k*2+1)%7,j=(k*3+1)%6;c.x=linea(i)+6.2;c.z=linea(j)+10+(k%3)*9;c.a=entreMundo(-.4,.4)}
 hora=horaMeta=actual().hora===null?0:actual().hora;ambiente();actual().ini();
 jug.m.position.set(jug.x,0,jug.z);
