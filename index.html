@@ -248,6 +248,8 @@ function cierra(){
   lotes.clear();
 }
 
+const mats={};
+const mat=c=>mats[c]||(mats[c]=std({color:col(c),roughness:.6}));
 // ---------- ciudad ----------
 let semillaCiudad=246813579;
 function azarCiudad(a,b){semillaCiudad|=0;semillaCiudad=semillaCiudad+0x6D2B79F5|0;
@@ -369,8 +371,6 @@ for(let k=0;k<6;k++){
 cierra();
 
 // ---------- modelos ----------
-const mats={};
-const mat=c=>mats[c]||(mats[c]=std({color:col(c),roughness:.6}));
 const geoCubo=new THREE.BoxGeometry(1,1,1);
 function cubo(w,h,d,c,x,y,z,padre){const m=new THREE.Mesh(geoCubo,typeof c==='object'?c:mat(c));m.scale.set(w,h,d);m.position.set(x,y,z);(padre||escena).add(m);return m}
 function malla(g,m,x,y,z,padre,sombra){const me=new THREE.Mesh(g,m);me.position.set(x,y,z);me.castShadow=sombra!==false;padre.add(me);return me}
