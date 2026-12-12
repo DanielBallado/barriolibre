@@ -731,7 +731,11 @@ function viste(g){
     const def=g.pj===undefined?null:PJ[g.pj], esS=!!(def&&def.soldado&&soldado);
     const m=THREE.SkeletonUtils.clone(esS?soldado:base);m.scale.setScalar(1.18);if(esS)m.rotation.y=Math.PI;
     const ropa=esS?(def.tinte?ropaSoldado:null):def?(def.ropa===undefined?null:ropas[def.ropa]):elige(ropas);
-    m.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.castShadow=!!g.principal;o.receiveShadow=false;if(ropa)o.material=ropa}});
+    g.huesos={};
+    m.traverse(o=>{
+      if(o.isMesh){o.frustumCulled=false;o.castShadow=!!g.principal;o.receiveShadow=false;if(ropa)o.material=ropa}
+      if(o.isBone)g.huesos[o.name.replace('mixamorig:','')]=o;
+    });
     g.cuerpo.add(m);g.mix=new THREE.AnimationMixer(m);g.acc={};
     for(const c of esS?clips2:clips)g.acc[c.name]=g.mix.clipAction(c);
     g.act=g.acc.Idle;g.act.play();g.mix.update(Math.random()*2);
@@ -743,6 +747,24 @@ function modeloPersona(camisa,pantalon){
 }
 function anima(g,nombre,ritmo){
   const a=g.acc[nombre];if(g.act!==a){a.reset().play();g.act.crossFadeTo(a,.2,false);g.act=a}a.timeScale=ritmo;
+}
+function posaMoto(g){
+  const h=g.huesos;
+  if(h&&h.LeftUpLeg){
+    const gira=(n,x,z)=>{const b=h[n];if(b){b.rotation.x=x;if(z!==undefined)b.rotation.z=z}};
+    gira('Spine',.38);gira('Spine1',.28);gira('Spine2',.18);
+    gira('Neck',-.42);gira('Head',-.18);
+    gira('LeftArm',-1.08,.38);gira('RightArm',-1.08,-.38);
+    gira('LeftForeArm',-.42);gira('RightForeArm',-.42);
+    gira('LeftUpLeg',-1.48,.2);gira('RightUpLeg',-1.48,-.2);
+    gira('LeftLeg',1.38);gira('RightLeg',1.38);
+    gira('LeftFoot',-.28);gira('RightFoot',-.28);
+    return;
+  }
+  if(g.pies){
+    g.pies.forEach((pie,i)=>{pie.rotation.x=-1.45;pie.rotation.z=i?-.18:.18;pie.rod.rotation.x=1.35});
+    if(g.brazos)g.brazos.forEach((b,i)=>{b.rotation.x=-1.05;b.rotation.z=i?-.35:.35});
+  }
 }
 function pasos(m,t,v,rapidez){
   if(m.mix){const r=rapidez||0;if(r<.2)anima(m,'Idle',1);else if(r<3.6)anima(m,'Walk',r/1.9);else anima(m,'Run',r/6.5);return}
@@ -1709,9 +1731,11 @@ function actualiza(dt){
     if(dentro)limitaSala();else empuja(jug,.6);
     if(!dentro)for(const c of coches){const d=dist(c,jug);if(d<2.2&&d>.01){jug.x=c.x+(jug.x-c.x)/d*2.2;jug.z=c.z+(jug.z-c.z)/d*2.2}}
   }
-  jug.m.position.set(jug.x,conduce&&conduce.tipo==='moto'?.2:0,jug.z);
+  if(conduce&&conduce.tipo==='moto'){
+    jug.m.position.set(jug.x-Math.sin(conduce.a)*.38,.02,jug.z-Math.cos(conduce.a)*.38);
+  }else jug.m.position.set(jug.x,0,jug.z);
   jug.m.rotation.y=conduce?conduce.a:jug.a;
-  if(jug.m.cuerpo)jug.m.cuerpo.rotation.x=conduce&&conduce.tipo==='moto'?.32:0;
+  if(jug.m.cuerpo)jug.m.cuerpo.rotation.x=0;
   pasoMundo(dt);
 
   for(const c of coches){
@@ -1891,6 +1915,7 @@ function cuadro(t){
   suena();tocaRadio();if(!pausa){mueveHumo(dt);mueveLluvia(dt)}
   camara(dt);pintaSemaforos(t);mueveHeli(dt,t);red(dt,t);pintaCarrera();pintaMapa();tAgua.offset.x=t*.000004;tAgua.offset.y=t*.000007;
   for(const g of personas)if(g.mix&&g.visible)g.mix.update(dt);
+  if(conduce&&conduce.tipo==='moto')posaMoto(jug.m);
   const campo=(cam.aspect<.8?68:56)+(conduce?lim(Math.abs(conduce.v)-12,0,30)*.55:0);
   if(Math.abs(cam.fov-campo)>.05){cam.fov+=(campo-cam.fov)*Math.min(1,dt*4);cam.updateProjectionMatrix()}
   dibuja();
