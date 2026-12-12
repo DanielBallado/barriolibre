@@ -488,6 +488,13 @@ function empuja(o,r){
 // ---------- vehículos ----------
 const DIRS=[[0,1],[1,0],[0,-1],[-1,0]];
 const coches=[];
+// semilla fija: el trafico, los estacionados y los peatones nacen igual en cada aparato
+let semillaMundo=987654321;
+function azarMundo(){semillaMundo|=0;semillaMundo=semillaMundo+0x6D2B79F5|0;
+  let t=Math.imul(semillaMundo^semillaMundo>>>15,1|semillaMundo);
+  t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
+const eligeMundo=a=>a[azarMundo()*a.length|0];
+const entreMundo=(a,b)=>a+azarMundo()*(b-a);
 function nuevoCoche(color,policia,tipo){
   tipo=policia?'sedan':tipo||elige(['sedan','sedan','sedan','pickup','deportivo']);
   const c={tipo,color,m:modeloCoche(color,policia,tipo),x:0,z:0,a:0,v:0,policia,ia:true,i:0,j:0,d:0,golpe:0,claxon:azar(1,5),dano:0};
@@ -495,14 +502,15 @@ function nuevoCoche(color,policia,tipo){
 }
 // la IA va de cruce en cruce; (i,j) es el cruce destino y d la dirección
 function carril(c){const [dx,dz]=DIRS[c.d];return{x:linea(c.i)-dz*3.4,z:linea(c.j)+dx*3.4}}
-function siembra(c){
+function siembra(c,rng){
+  const r=rng||Math.random;
   for(let n=0;n<30;n++){
-    c.d=Math.random()*4|0;const[dx,dz]=DIRS[c.d];
-    const i=Math.random()*(N+1)|0,j=Math.random()*(N+1)|0;
+    c.d=r()*4|0;const[dx,dz]=DIRS[c.d];
+    const i=r()*(N+1)|0,j=r()*(N+1)|0;
     if(i+dx<0||i+dx>N||j+dz<0||j+dz>N)continue;
-    c.i=i+dx;c.j=j+dz;const f=azar(.2,.8);
+    c.i=i+dx;c.j=j+dz;const f=.2+r()*.6;
     c.x=linea(i)+dx*PASO*f-dz*3.4;c.z=linea(j)+dz*PASO*f+dx*3.4;c.a=Math.atan2(dx,dz);c.v=0;
-    if(!jug||dist(c,jug)>40)return;
+    if(rng||!jug||dist(c,jug)>40)return;
   }
 }
 function siguiente(c){
@@ -530,7 +538,7 @@ function mueveIA(c,dt){
     const hay=(o,r)=>{const dx=o.x-c.x,dz=o.z-c.z,al=dx*fx+dz*fz;return al>0&&al<r&&Math.abs(dx*fz-dz*fx)<2};
     const dm=dist(c,meta);
     if(dm>7&&dm<17&&!luzVerde(c.d,performance.now()))vmax=0;
-    if(coches.some(o=>o!==c&&hay(o,7))||(!conduce&&hay(jug,7))){
+    if(coches.some(o=>o!==c&&hay(o,7))||(!conduce&&hay(jug,7))||[...otros.values()].some(o=>hay(o,7))){
       vmax=0;c.claxon-=dt;
       if(c.claxon<=0&&jug&&dist(c,jug)<34){nota(elige([349,370,392]),.22);c.claxon=azar(3,9)}
     }
@@ -554,12 +562,13 @@ jug.m.principal=true;jug.m.pj=miPj;
 jug.z+=azar(-9,2);jug.x+=azar(-.4,.4); // para no aparecer uno encima de otro
 const mio=nuevoCoche(0xff2e88,false,'sedan');mio.ia=false;mio.x=linea(3)+4;mio.z=linea(3)+17;
 const miMoto=nuevoCoche(0x00c2a8,false,'moto');miMoto.ia=false;miMoto.x=linea(3)+7;miMoto.z=linea(3)+17;miMoto.a=.3;
-for(let k=0;k<28;k++)siembra(nuevoCoche(elige([0xff8fa3,0xfdf0d5,0x7fe7dc,0xcdb4db,0xffd166,0x00c2a8,0xd8d8d6,0x1b1d22])));
+for(let k=0;k<28;k++){const c=nuevoCoche(eligeMundo([0xff8fa3,0xfdf0d5,0x7fe7dc,0xcdb4db,0xffd166,0x00c2a8,0xd8d8d6,0x1b1d22]),false,eligeMundo(['sedan','sedan','sedan','pickup','deportivo']));
+  c.eid=k;siembra(c,azarMundo)}
 
 const peatones=[];
 for(let k=0;k<46;k++){
-  const i=Math.random()*N|0,j=Math.random()*N|0;
-  peatones.push({m:modeloPersona(elige([0xff2e88,0x00c2a8,0xffd166,0xff8a00,0xcdb4db,0xfdf0d5,0x7fe7dc]),elige([0x26364a,0x4a3f35,0x33507a,0x222224])),cx:linea(i)+PASO/2,cz:linea(j)+PASO/2,s:azar(0,4),vel:azar(1.5,2.8)*elige([-1,1]),t:0,caido:0,x:0,z:0});
+  const i=azarMundo()*N|0,j=azarMundo()*N|0;
+  peatones.push({eid:k,m:modeloPersona(eligeMundo([0xff2e88,0x00c2a8,0xffd166,0xff8a00,0xcdb4db,0xfdf0d5,0x7fe7dc]),eligeMundo([0x26364a,0x4a3f35,0x33507a,0x222224])),cx:linea(i)+PASO/2,cz:linea(j)+PASO/2,s:entreMundo(0,4),vel:entreMundo(1.5,2.8)*eligeMundo([-1,1]),t:0,caido:0,x:0,z:0});
   peatones[k].m.traverse(o=>o.castShadow=false);
 }
 function muevePeaton(p,dt){
@@ -1048,7 +1057,7 @@ function pintaCarrera(){
 }
 
 // ---------- varios jugadores ----------
-let room=null, miNombre='', ultimoEnvio=0, ultimoReintento=0;
+let room=null, miNombre='', ultimoEnvio=0, ultimoReintento=0, soyAnfitrion=true;
 const otros=new Map();
 try{miNombre=(localStorage.getItem('barrio-nombre')||'').slice(0,14)}catch(e){}
 const num=(v,a,b)=>typeof v==='number'&&isFinite(v)?lim(v,a,b):0;
@@ -1174,16 +1183,74 @@ function pintaConexion(){
   if(!room||!room.connected()){e.textContent=jugando?'👤 Sin conexión: juegas solo':'';return}
   e.textContent=`👥 ${otros.size+1} en la ciudad`;
 }
+function mundoCompartido(){
+  const r1=v=>Math.round(v*10)/10;
+  return{
+    c:coches.filter(c=>c.eid!=null&&c!==conduce&&!c.reclamado).map(c=>[c.eid,r1(c.x),r1(c.z),r1(c.a),r1(c.v)]),
+    p:peatones.map(p=>[p.eid,r1(p.x),r1(p.z),r1(p.m.rotation.y),p.caido>0?1:0])};
+}
+function aplicaMundo(w,ocupados){
+  if(!w||!Array.isArray(w.c)||!Array.isArray(w.p))return;
+  for(const e of w.c){
+    if(!Array.isArray(e))continue;
+    const c=coches.find(o=>o.eid===e[0]);if(!c||c===conduce)continue;
+    c.oculto=!!(ocupados&&ocupados.has(c.eid));
+    c.tx=num(e[1],-800,800);c.tz=num(e[2],-800,800);c.ta=num(e[3],-1e4,1e4);
+    c.v=num(e[4],-60,60);c.remoto=true;c.ia=false;
+  }
+  for(const e of w.p){
+    if(!Array.isArray(e))continue;
+    const p=peatones[e[0]];if(!p)continue;
+    p.tx=num(e[1],-800,800);p.tz=num(e[2],-800,800);p.ta=num(e[3],-1e4,1e4);
+    p.caidoRemoto=e[4]===1;p.remoto=true;
+  }
+}
+function retomaMundo(){
+  for(const c of coches)if(c.eid!=null&&c.remoto&&c!==conduce){
+    c.remoto=false;
+    if(c.eid<100){c.i=lim(Math.round((c.x+MITAD)/PASO),0,N);c.j=lim(Math.round((c.z+MITAD)/PASO),0,N);
+      c.d=((Math.round(c.a/(Math.PI/2))%4)+4)%4;c.ia=true}
+  }
+  for(const p of peatones)p.remoto=false;
+}
 function red(dt,t){
   if(!room){
     pintaConexion();
     if(jugando&&t-ultimoReintento>5000){ultimoReintento=t;conecta()}
     return;
   }
+  const pares=room.peers().filter(par=>par.presence&&par.presence.j===1&&(par.presence.m||'historia')===modo);
+  const anfitrion=[room.yo,...pares.map(par=>par.peer)].sort()[0];
+  const eraAnfitrion=soyAnfitrion;
+  soyAnfitrion=anfitrion===room.yo;
+  if(soyAnfitrion&&!eraAnfitrion)retomaMundo();
   if(jugando&&t-ultimoEnvio>90){
     ultimoEnvio=t;const p=posJugador(), r=v=>Math.round(v*100)/100;
     room.presence({j:1,m:modo,...datosCarrera(),q:miPj,n:miNombre,x:r(p.x),z:r(p.z),a:r(conduce?conduce.a:jug.a),c:conduce?1:0,
-      t:conduce?conduce.tipo:'',k:conduce?Math.max(0,PALETA.indexOf(conduce.color)):0,d:dentro?dentro.t:-1,h:bocinazos}).catch(()=>{});
+      t:conduce?conduce.tipo:'',k:conduce?Math.max(0,PALETA.indexOf(conduce.color)):0,d:dentro?dentro.t:-1,h:bocinazos,
+      vid:conduce&&conduce.eid!=null?conduce.eid:-1,
+      w:soyAnfitrion&&modo==='historia'?mundoCompartido():null}).catch(()=>{});
+  }
+  if(!soyAnfitrion){
+    const parAnfitrion=pares.find(par=>par.peer===anfitrion);
+    const ocupados=new Set(pares.map(par=>par.presence.vid).filter(v=>typeof v==='number'&&v>=0));
+    if(parAnfitrion)aplicaMundo(parAnfitrion.presence.w,ocupados);
+  }else{
+    // si un invitado maneja un coche del mundo, el anfitrion lo sigue en vez de simularlo
+    const reclamados=new Set();
+    for(const par of pares){
+      const vid=par.presence.vid;
+      if(typeof vid!=='number'||vid<0)continue;
+      const c=coches.find(o=>o.eid===vid);if(!c||c===conduce)continue;
+      reclamados.add(vid);c.reclamado=true;c.ia=false;c.remoto=true;
+      c.tx=num(par.presence.x,-800,800);c.tz=num(par.presence.z,-800,800);
+      c.ta=num(par.presence.a,-1e4,1e4);c.v=0;
+    }
+    for(const c of coches)if(c.reclamado&&!reclamados.has(c.eid)){
+      c.reclamado=false;c.remoto=false;
+      if(c.eid<100){c.i=lim(Math.round((c.x+MITAD)/PASO),0,N);c.j=lim(Math.round((c.z+MITAD)/PASO),0,N);
+        c.d=((Math.round(c.a/(Math.PI/2))%4)+4)%4;c.ia=true}
+    }
   }
   const vivos=new Set();
   for(const par of room.peers()){
@@ -1298,7 +1365,7 @@ function accion(){
     if(jug.m.cuerpo)jug.m.cuerpo.rotation.x=0;
   }else{
     const c=cercano();if(!c)return;
-    if(c.ia){delito(1.5);c.ia=false}
+    if(c.ia||(c.remoto&&c.eid!=null&&c.eid<100)){delito(1.5);c.ia=false;c.remoto=false;c.oculto=false}
     conduce=c;c.v=0;c.rumbo=c.a;c.suelto=0;jug.m.visible=c.tipo==='moto';giroCam=0;
     aviso(TIPOS[c.tipo].n+(EMISORAS[emisora]?' · 📻 '+EMISORAS[emisora].n:''));
   }
@@ -1364,7 +1431,13 @@ function actualiza(dt){
   if(jug.m.cuerpo)jug.m.cuerpo.rotation.x=conduce&&conduce.tipo==='moto'?.32:0;
   pasoMundo(dt);
 
-  for(const c of coches){if(c!==conduce&&c.ia)mueveIA(c,dt);c.golpe-=dt}
+  for(const c of coches){
+    if(c!==conduce&&c.remoto&&c.tx!=null){
+      const f=Math.min(1,dt*8);
+      c.x+=(c.tx-c.x)*f;c.z+=(c.tz-c.z)*f;c.a=giraHacia(c.a,c.ta,8*dt);
+    }else if(c!==conduce&&c.ia)mueveIA(c,dt);
+    c.golpe-=dt;
+  }
   if(conduce)for(const o of coches){
     if(o===conduce)continue;
     const dx=o.x-conduce.x,dz=o.z-conduce.z,d=Math.hypot(dx,dz), minD=conduce.tipo==='moto'?2.2:3.1;
@@ -1374,7 +1447,15 @@ function actualiza(dt){
     }
   }
   for(const p of peatones){
-    muevePeaton(p,dt);
+    if(p.remoto&&p.tx!=null){
+      const f=Math.min(1,dt*8);
+      p.x+=(p.tx-p.x)*f;p.z+=(p.tz-p.z)*f;
+      p.m.position.set(p.x,.25,p.z);p.m.rotation.y=giraHacia(p.m.rotation.y,p.ta,8*dt);
+      p.t+=dt*8;
+      if(p.caidoRemoto){p.m.cuerpo.rotation.x=-1.5;p.m.cuerpo.position.y=.3;pasos(p.m,p.t,0,0)}
+      else{p.m.cuerpo.rotation.x=0;p.m.cuerpo.position.y=0;pasos(p.m,p.t,1,2)}
+      if(p.rotulo)p.rotulo.visible=false;
+    }else muevePeaton(p,dt);
     if(conduce&&p.caido<=0&&Math.abs(conduce.v)>5&&dist(p,conduce)<2.3){p.caido=3;golpes++;delito(3)}
   }
   for(const c of coches){c.m.position.set(c.x,0,c.z);c.m.rotation.y=c.a;
@@ -1429,7 +1510,7 @@ function camara(dt){
   cielo.position.copy(cam.position);
   sol.target.position.set(p.x,0,p.z);sol.position.set(p.x+dirSol.x*120,dirSol.y*120,p.z+dirSol.z*120);
   for(const q of peatones)q.m.visible=dist(q,p)<55;
-  for(const q of coches)q.m.visible=dist(q,p)<115&&(q===conduce||dist(q,cam.position)>4.2);
+  for(const q of coches)q.m.visible=!q.oculto&&dist(q,p)<115&&(q===conduce||dist(q,cam.position)>4.2);
   faro.visible=!!conduce;if(conduce)faro.position.set(p.x+Math.sin(conduce.a)*10,.06,p.z+Math.cos(conduce.a)*10),faro.rotation.y=conduce.a;
   flecha.position.set(p.x,conduce?3.5:3.2,p.z);flecha.rotation.y=Math.atan2(punto.x-p.x,punto.z-p.z);flecha.visible=dist(p,punto)>7;
 }
@@ -1512,8 +1593,8 @@ function ajusta(){
   const p=new THREE.Vector2(innerWidth,$('juego').clientHeight||innerHeight).multiplyScalar(render.getPixelRatio()).floor();
   tEscena.setSize(p.x,p.y);tA.setSize(p.x>>2,p.y>>2);tB.setSize(p.x>>2,p.y>>2);const w=innerWidth,h=$('juego').clientHeight||innerHeight;render.setSize(w,h,false);cam.aspect=w/h;cam.fov=cam.aspect<.8?68:56;cam.updateProjectionMatrix()}
 addEventListener('resize',ajusta);ajusta();
-for(let k=0;k<14;k++){const c=nuevoCoche(elige([0xff8fa3,0xfdf0d5,0x7fe7dc,0xffd166,0xcdb4db,0x00c2a8]));c.ia=false;const i=1+(k%5),j=(k*2+(k/7|0))%6;c.x=linea(i)+5.4;c.z=linea(j)+13+(k%3)*7}
-for(let k=0;k<8;k++){const c=nuevoCoche(elige(PALETA),false,'moto');c.ia=false;const i=(k*2+1)%7,j=(k*3+1)%6;c.x=linea(i)+6.2;c.z=linea(j)+10+(k%3)*9;c.a=azar(-.4,.4)}
+for(let k=0;k<14;k++){const c=nuevoCoche(eligeMundo([0xff8fa3,0xfdf0d5,0x7fe7dc,0xffd166,0xcdb4db,0x00c2a8]),false,eligeMundo(['sedan','sedan','pickup','deportivo']));c.eid=100+k;c.ia=false;const i=1+(k%5),j=(k*2+(k/7|0))%6;c.x=linea(i)+5.4;c.z=linea(j)+13+(k%3)*7}
+for(let k=0;k<8;k++){const c=nuevoCoche(eligeMundo(PALETA),false,'moto');c.eid=200+k;c.ia=false;const i=(k*2+1)%7,j=(k*3+1)%6;c.x=linea(i)+6.2;c.z=linea(j)+10+(k%3)*9;c.a=entreMundo(-.4,.4)}
 hora=horaMeta=actual().hora===null?0:actual().hora;ambiente();actual().ini();
 jug.m.position.set(jug.x,0,jug.z);
 for(const c of coches){c.m.position.set(c.x,0,c.z);c.m.rotation.y=c.a}
