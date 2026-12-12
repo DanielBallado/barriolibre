@@ -398,7 +398,27 @@ const tSombra=lienzo(64,64,g=>{const d=g.createRadialGradient(32,32,4,32,32,32);
 const mSombra=new THREE.MeshBasicMaterial({map:tSombra,transparent:true,depthWrite:false});
 const gSombra=new THREE.PlaneGeometry(1,1);gSombra.rotateX(-Math.PI/2);
 function sombraPiso(g,w,d){const m=new THREE.Mesh(gSombra,mSombra);m.scale.set(w,1,d);m.position.y=.05;g.add(m)}
-const TIPOS={sedan:{n:'Sedán',acc:16,tope:28,giro:2.3},deportivo:{n:'Deportivo',acc:23,tope:35,giro:2.5},pickup:{n:'Camioneta',acc:13,tope:25,giro:1.9},moto:{n:'Moto',acc:26,tope:38,giro:3.1}};
+const TIPOS={sedan:{n:'Sedán',acc:16,tope:28,giro:2.3},deportivo:{n:'Deportivo',acc:23,tope:35,giro:2.5},pickup:{n:'Camioneta',acc:13,tope:25,giro:1.9},moto:{n:'Moto',acc:26,tope:38,giro:3.1},
+ ferrari:{n:'Ferrari',acc:25,tope:38,giro:2.6},porsche:{n:'Porsche',acc:24,tope:37,giro:2.85},lambo:{n:'Lamborghini',acc:27,tope:40,giro:2.5}};
+const SUPERS={
+ ferrari:{
+  cuerpo:perfil(s=>{s.moveTo(-2.32,.42);s.lineTo(-2.1,.42);s.absarc(-1.42,.42,.68,Math.PI,0,true);s.lineTo(.78,.42);
+   s.absarc(1.46,.42,.68,Math.PI,0,true);s.lineTo(2.42,.48);s.quadraticCurveTo(2.52,.58,2.3,.7);
+   s.quadraticCurveTo(1.5,.86,.6,.94);s.lineTo(-1.6,1.0);s.quadraticCurveTo(-2.3,1.0,-2.32,.42)},2.0,.1),
+  vidrio:perfil(s=>{s.moveTo(-1.55,.96);s.quadraticCurveTo(-1.15,1.38,-.55,1.44);s.lineTo(.05,1.44);
+   s.quadraticCurveTo(.55,1.36,.95,.92);s.lineTo(-1.55,.96)},1.66,.07)},
+ porsche:{
+  cuerpo:perfil(s=>{s.moveTo(-2.3,.42);s.lineTo(-2.08,.42);s.absarc(-1.42,.42,.66,Math.PI,0,true);s.lineTo(.8,.42);
+   s.absarc(1.46,.42,.66,Math.PI,0,true);s.lineTo(2.3,.5);s.quadraticCurveTo(2.44,.66,2.18,.8);
+   s.quadraticCurveTo(1.3,.94,.4,.98);s.quadraticCurveTo(-1.5,1.04,-2.24,.94);s.quadraticCurveTo(-2.34,.8,-2.3,.42)},1.96,.12),
+  vidrio:perfil(s=>{s.moveTo(-1.75,.94);s.quadraticCurveTo(-1.35,1.46,-.6,1.52);s.lineTo(.05,1.5);
+   s.quadraticCurveTo(.6,1.42,.9,.94);s.lineTo(-1.75,.94)},1.62,.08)},
+ lambo:{
+  cuerpo:perfil(s=>{s.moveTo(-2.36,.4);s.lineTo(-2.12,.4);s.absarc(-1.44,.4,.68,Math.PI,0,true);s.lineTo(.76,.4);
+   s.absarc(1.44,.4,.68,Math.PI,0,true);s.lineTo(2.52,.44);s.lineTo(2.34,.62);s.lineTo(.7,.96);
+   s.lineTo(-1.9,1.06);s.lineTo(-2.36,.92);s.lineTo(-2.36,.4)},2.04,.06),
+  vidrio:perfil(s=>{s.moveTo(-1.5,.98);s.lineTo(-.95,1.4);s.lineTo(-.05,1.42);s.lineTo(.85,.94);s.lineTo(-1.5,.98)},1.6,.05)}
+};
 function modeloMoto(color){
   const g=new THREE.Group(), p=pintura(color);g.rotation.order='YXZ';sombraPiso(g,1.7,3.6);
   cubo(.3,.38,1.8,p,0,.72,-.05,g);
@@ -428,12 +448,41 @@ function modeloMoto(color){
 }
 function modeloCoche(color,policia,tipo){
   if(tipo==='moto')return modeloMoto(color);
-  const g=new THREE.Group(), p=pintura(color);sombraPiso(g,3.4,6.2);
-  // parrilla, faldones, postes y manijas
-  cubo(1.2,.16,.05,mGoma,0,.88,2.3,g);cubo(1.1,.03,.06,mCromo,0,.9,2.31,g);
-  for(const x of[-.962,.962]){cubo(.04,.14,1.55,mGoma,x,.5,0,g);cubo(.015,.5,.02,mGoma,x,.82,.62,g);cubo(.015,.5,.02,mGoma,x,.82,-.55,g)}
-  for(const x of[-.855,.855])cubo(.03,.55,.1,mGoma,x,1.38,-.35,g);
-  const caj=malla(gCarroceria,p,0,0,0,g), vid=malla(gVidrios,mCristal,0,0,0,g), tec=malla(gTecho,policia?pintura(0xf2f2f2):p,0,0,0,g);
+  const g=new THREE.Group(), p=pintura(color);sombraPiso(g,3.6,6.4);
+  const sup=SUPERS[tipo];
+  if(!sup){
+    cubo(1.2,.16,.05,mGoma,0,.88,2.3,g);cubo(1.1,.03,.06,mCromo,0,.9,2.31,g);
+    for(const x of[-.962,.962]){cubo(.04,.14,1.55,mGoma,x,.5,0,g);cubo(.015,.5,.02,mGoma,x,.82,.62,g);cubo(.015,.5,.02,mGoma,x,.82,-.55,g)}
+    for(const x of[-.855,.855])cubo(.03,.55,.1,mGoma,x,1.38,-.35,g);
+  }
+  const caj=malla(sup?sup.cuerpo:gCarroceria,p,0,0,0,g), vid=malla(sup?sup.vidrio:gVidrios,mCristal,0,0,0,g),
+        tec=sup?null:malla(gTecho,policia?pintura(0xf2f2f2):p,0,0,0,g);
+  if(sup){
+    for(const x of[-1.0,1.0])cubo(.05,.16,1.7,mGoma,x,.46,-.1,g);
+    if(tipo==='ferrari'){
+      cubo(1.5,.2,.08,mGoma,0,.56,2.42,g);
+      for(const x of[-.68,.68]){const f=cubo(.5,.1,.08,mFaro,x,.74,2.34,g);f.rotation.y=x>0?-.35:.35;
+        cubo(.05,.34,.95,mGoma,x*1.47,.78,-.75,g);
+        cubo(.3,.3,.07,mCalavera,x*.82,.88,-2.34,g)}
+      cubo(1.7,.06,.5,p,0,1.04,-2.1,g);
+    }
+    if(tipo==='porsche'){
+      for(const x of[-.66,.66]){cubo(.36,.3,.08,mFaro,x,.8,2.3,g);
+        cubo(.05,.3,.8,p,x*1.47,.82,-1.15,g)}
+      cubo(1.65,.1,.07,mCalavera,0,.9,-2.33,g);
+      for(let k=0;k<4;k++)cubo(1.1,.035,.3,mGoma,0,1.0,-1.95+k*.16,g);
+      cubo(1.75,.07,.42,p,0,1.08,-2.18,g);
+    }
+    if(tipo==='lambo'){
+      cubo(1.7,.24,.08,mGoma,0,.52,2.46,g);
+      for(const x of[-.66,.66]){const f=cubo(.52,.09,.08,mFaro,x,.68,2.4,g);f.rotation.y=x>0?-.4:.4;
+        cubo(.05,.42,1.15,mGoma,x*1.52,.72,-.55,g);
+        cubo(.55,.09,.07,mCalavera,x,.9,-2.38,g)}
+      cubo(1.95,.07,.5,mGoma,0,1.32,-2.15,g);
+      for(const x of[-.62,.62])cubo(.09,.34,.12,mGoma,x,1.14,-2.15,g);
+      cubo(.5,.2,.12,mCromo,0,.48,-2.42,g);
+    }
+  }
   if(tipo==='deportivo'){caj.scale.y=.9;caj.position.y=.02;for(const m of[vid,tec]){m.scale.set(.96,.78,.92);m.position.set(0,.21,-.12)}
     cubo(1.8,.07,.4,p,0,1.2,-2.05,g);for(const x of[-.6,.6])cubo(.08,.22,.1,mGoma,x,1.08,-2.05,g);for(const x of[-.28,.28])cubo(.18,.015,1.1,mGoma,x,1.03,1.45,g)}
   if(tipo==='pickup'){for(const m of[vid,tec]){m.scale.set(1.03,1.12,.68);m.position.set(0,-.12,.45)}
@@ -441,24 +490,29 @@ function modeloCoche(color,policia,tipo){
   g.ruedas=[];
   for(const x of[-.9,.9])for(const z of[-1.42,1.45]){
     const eje=new THREE.Group();eje.position.set(x,.43,z);g.add(eje);const r=new THREE.Group();eje.add(r);
-    malla(gLlanta,mGoma,0,0,0,r);const rin=malla(gRin,mRin,Math.sign(x)*.155,0,0,r,false);rin.rotation.y=Math.sign(x)*Math.PI/2;
+    const ll=malla(gLlanta,mGoma,0,0,0,r);
+    if(SUPERS[tipo]){ll.scale.set(1.3,z<0?1.14:.98,z<0?1.14:.98);eje.position.y=z<0?.49:.42}
+    const rin=malla(gRin,mRin,Math.sign(x)*(SUPERS[tipo]?.2:.155),0,0,r,false);rin.rotation.y=Math.sign(x)*Math.PI/2;
+    if(SUPERS[tipo])rin.scale.setScalar(z<0?1.14:.98);
     cubo(.07,.24,.13,mat(0xd81f3c),x*.94,.52,z+.2,g);
     r.delante=z>0;g.ruedas.push(r);
   }
-  for(const x of[-.66,.66]){cubo(.44,.14,.08,mFaro,x,.78,2.29,g);cubo(.5,.16,.08,mCalavera,x,.93,-2.31,g)}
-  cubo(1.55,.06,.05,mFaro,0,.93,2.31,g);
-  cubo(1.6,.08,.05,mCalavera,0,1.0,-2.33,g);
+  if(!sup){
+    for(const x of[-.66,.66]){cubo(.44,.14,.08,mFaro,x,.78,2.29,g);cubo(.5,.16,.08,mCalavera,x,.93,-2.31,g)}
+    cubo(1.55,.06,.05,mFaro,0,.93,2.31,g);
+    cubo(1.6,.08,.05,mCalavera,0,1.0,-2.33,g);
+  }
   cubo(1.88,.13,.38,mGoma,0,.36,2.12,g);
   cubo(1.82,.2,.28,mGoma,0,.4,-2.18,g);
   for(const x of[-.62,.62])cubo(.17,.13,.2,mCromo,x,.4,-2.36,g);
   for(const x of[-.97,.97])cubo(.025,.045,3.3,mCromo,x,.7,0,g);
-  if(tipo!=='pickup')cubo(.07,.2,.38,p,0,1.84,-.55,g);
+  if(tipo!=='pickup'&&!SUPERS[tipo])cubo(.07,.2,.38,p,0,1.84,-.55,g);
   if(policia)for(const x of[-.97,.97]){
     cubo(.025,.58,1.55,mat(0xf4f4f0),x,.84,-.1,g);
     cubo(.03,.2,3.5,mat(0x1450c8),x,.62,0,g);
   }
   cubo(.7,.2,.06,mGoma,0,.68,2.33,g);cubo(.55,.22,.04,mPlaca,0,.72,-2.35,g);
-  for(const x of[-1.04,1.04]){cubo(.22,.16,.14,p,x,1.2,.82,g)}
+  for(const x of[-1.04,1.04]){cubo(.22,.16,.14,p,x,SUPERS[tipo]?1.06:1.2,.82,g)}
   for(const x of[-.968,.968])cubo(.02,.03,.2,mCromo,x,.98,-.15,g);
   if(policia){g.rojo=cubo(.55,.16,.32,std({color:col(0xff1133),emissive:col(0xff0022),emissiveIntensity:2}),-.34,1.86,-.25,g);g.azul=cubo(.55,.16,.32,std({color:col(0x1155ff),emissive:col(0x0044ff),emissiveIntensity:2}),.34,1.86,-.25,g)}
   g.pintura=p;une(g,color+'|'+!!policia+'|'+(tipo||'sedan'));
@@ -508,26 +562,6 @@ function cambiaPj(g,i){
   g.pj=i;if(!g.cuerpo||base===null)return;
   g.cuerpo.clear();g.mix=null;delete g.pies;viste(g);
 }
-const gGorra=new THREE.SphereGeometry(.2,14,8,0,Math.PI*2,0,Math.PI*.5);
-const gCadena=new THREE.TorusGeometry(.17,.028,8,20);
-function accesorios(g,def){
-  const c=g.cuerpo;
-  const indice=def?PJ.indexOf(def):(g.camisa+g.pantalon)%5;
-  const colorGorra=[0xff2e88,0x00c2a8,0xd81f3c,0xffd166,0x22262e,0x111111][indice]||0xff2e88;
-  if(indice!==1&&indice!==4){
-    malla(gGorra,mat(colorGorra),0,2.1,-.01,c);
-    cubo(.3,.035,.24,mat(colorGorra),0,2.08,.24,c);
-  }
-  if(indice===1||indice===5||indice===2){
-    cubo(.34,.09,.05,mat(0x0c0e12),0,2.0,.17,c);
-    for(const x of[-.18,.18])cubo(.04,.04,.2,mat(0x0c0e12),x,2.02,.08,c);
-  }
-  if(indice===2||indice===3)cubo(.44,.58,.24,mat(indice===2?0xd81f3c:0x00a8a8),0,1.42,-.31,c);
-  if(indice===0||indice===1){
-    const cadena=malla(gCadena,mat(0xffc83d),0,1.76,.1,c,false);
-    cadena.rotation.x=1.15;
-  }
-}
 function viste(g){
   if(!base){personaSimple(g,g.camisa,g.pantalon);}
   else{
@@ -539,7 +573,6 @@ function viste(g){
     for(const c of esS?clips2:clips)g.acc[c.name]=g.mix.clipAction(c);
     g.act=g.acc.Idle;g.act.play();g.mix.update(Math.random()*2);
   }
-  accesorios(g,g.pj===undefined?null:PJ[g.pj]);
 }
 function modeloPersona(camisa,pantalon){
   const g=new THREE.Group(), c=new THREE.Group();g.add(c);g.cuerpo=c;g.camisa=camisa;g.pantalon=pantalon;
@@ -583,7 +616,7 @@ function azarMundo(){semillaMundo|=0;semillaMundo=semillaMundo+0x6D2B79F5|0;
 const eligeMundo=a=>a[azarMundo()*a.length|0];
 const entreMundo=(a,b)=>a+azarMundo()*(b-a);
 function nuevoCoche(color,policia,tipo){
-  tipo=policia?'sedan':tipo||elige(['sedan','sedan','sedan','pickup','deportivo']);
+  tipo=policia?'sedan':tipo||elige(['ferrari','porsche','lambo','ferrari','porsche','lambo','pickup']);
   const c={tipo,color,m:modeloCoche(color,policia,tipo),x:0,z:0,a:0,v:0,policia,ia:true,i:0,j:0,d:0,golpe:0,claxon:azar(1,5),dano:0};
   coches.push(c);return c;
 }
@@ -647,9 +680,9 @@ jug={m:modeloPersona(0x9e2b3f,0x2b3f5c),x:linea(3)+5.8,z:linea(3)+12,a:0,t:0};
 
 jug.m.principal=true;jug.m.pj=miPj;
 jug.z+=azar(-9,2);jug.x+=azar(-.4,.4); // para no aparecer uno encima de otro
-const mio=nuevoCoche(0xff2e88,false,'sedan');mio.ia=false;mio.x=linea(3)+4;mio.z=linea(3)+17;
+const mio=nuevoCoche(0xff2e88,false,'ferrari');mio.ia=false;mio.x=linea(3)+4;mio.z=linea(3)+17;
 const miMoto=nuevoCoche(0x00c2a8,false,'moto');miMoto.ia=false;miMoto.x=linea(3)+7;miMoto.z=linea(3)+17;miMoto.a=.3;
-for(let k=0;k<28;k++){const c=nuevoCoche(eligeMundo([0xff8fa3,0xfdf0d5,0x7fe7dc,0xcdb4db,0xffd166,0x00c2a8,0xd8d8d6,0x1b1d22]),false,eligeMundo(['sedan','sedan','sedan','pickup','deportivo']));
+for(let k=0;k<28;k++){const c=nuevoCoche(eligeMundo([0xd81f3c,0xffd166,0xff7a00,0x9be15d,0x1b6fd8,0xfdf0d5,0x1b1d22,0xff2e88]),false,eligeMundo(['ferrari','porsche','lambo','ferrari','porsche','lambo','pickup']));
   c.eid=k;siembra(c,azarMundo)}
 
 const peatones=[];
@@ -909,7 +942,7 @@ function lejos(min){const desde=posJugador();let p,n=0;
 const cerca=r=>dist(posJugador(),punto)<(r||4.5);
 let extras=[];
 function persona(p){const m=modeloPersona(0xe8e2d0,0x4a3f35);m.position.set(p.x,0,p.z);extras.push(()=>escena.remove(m));return m}
-function cocheMision(color){const c=nuevoCoche(color,false,color===0xc4121a?'deportivo':'pickup');extras.push(()=>{const k=coches.indexOf(c);if(c!==conduce&&k>=0){coches.splice(k,1);escena.remove(c.m)}});return c}
+function cocheMision(color){const c=nuevoCoche(color,false,color===0xc4121a?'ferrari':'pickup');extras.push(()=>{const k=coches.indexOf(c);if(c!==conduce&&k>=0){coches.splice(k,1);escena.remove(c.m)}});return c}
 function limpiaMision(){extras.forEach(f=>f());extras=[]}
 
 let est={}, obj='', golpes=0;
@@ -1680,7 +1713,7 @@ function ajusta(){
   const p=new THREE.Vector2(innerWidth,$('juego').clientHeight||innerHeight).multiplyScalar(render.getPixelRatio()).floor();
   tEscena.setSize(p.x,p.y);tA.setSize(p.x>>2,p.y>>2);tB.setSize(p.x>>2,p.y>>2);const w=innerWidth,h=$('juego').clientHeight||innerHeight;render.setSize(w,h,false);cam.aspect=w/h;cam.fov=cam.aspect<.8?68:56;cam.updateProjectionMatrix()}
 addEventListener('resize',ajusta);ajusta();
-for(let k=0;k<14;k++){const c=nuevoCoche(eligeMundo([0xff8fa3,0xfdf0d5,0x7fe7dc,0xffd166,0xcdb4db,0x00c2a8]),false,eligeMundo(['sedan','sedan','pickup','deportivo']));c.eid=100+k;c.ia=false;const i=1+(k%5),j=(k*2+(k/7|0))%6;c.x=linea(i)+5.4;c.z=linea(j)+13+(k%3)*7}
+for(let k=0;k<14;k++){const c=nuevoCoche(eligeMundo([0xd81f3c,0xffd166,0xff7a00,0x9be15d,0x1b6fd8,0xfdf0d5,0xff2e88]),false,eligeMundo(['ferrari','porsche','lambo','ferrari','porsche','lambo']));c.eid=100+k;c.ia=false;const i=1+(k%5),j=(k*2+(k/7|0))%6;c.x=linea(i)+5.4;c.z=linea(j)+13+(k%3)*7}
 for(let k=0;k<8;k++){const c=nuevoCoche(eligeMundo(PALETA),false,'moto');c.eid=200+k;c.ia=false;const i=(k*2+1)%7,j=(k*3+1)%6;c.x=linea(i)+6.2;c.z=linea(j)+10+(k%3)*9;c.a=entreMundo(-.4,.4)}
 hora=horaMeta=actual().hora===null?0:actual().hora;ambiente();actual().ini();
 jug.m.position.set(jug.x,0,jug.z);
