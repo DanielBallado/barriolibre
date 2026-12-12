@@ -47,6 +47,11 @@ button:disabled{opacity:.5}
 #tabla{left:50%;transform:translateX(-50%);top:calc(300px + var(--t));padding:10px 16px;white-space:pre;font-size:14px;line-height:1.6;pointer-events:none}
 #salir{position:absolute;right:calc(12px + var(--r));top:calc(114px + var(--t));width:38px;height:38px;border-radius:10px;font-size:18px}
 #elige{display:grid;grid-template-columns:repeat(3,92px);gap:8px;justify-content:center}
+#ciudades{display:grid;grid-template-columns:repeat(3,minmax(92px,118px));gap:8px;justify-content:center}
+#ciudades button{padding:9px 4px;border-radius:10px;font-size:12px;border-color:rgba(255,246,228,.35);line-height:1.35}
+#ciudades button[aria-checked="true"]{border-color:var(--sol);background:rgba(255,200,61,.22);color:var(--sol)}
+#ciudades button.bloqueada{opacity:.55}
+#nivel{font-size:13px;color:var(--sol)}
 #elige button{padding:2px 2px 5px;border-radius:10px;font-size:11px;border-color:rgba(255,246,228,.35)}
 #elige button[aria-checked="true"]{border-color:var(--sol);background:rgba(255,200,61,.22);color:var(--sol)}
 #elige img{display:block;width:100%;height:96px;object-fit:contain}
@@ -117,7 +122,9 @@ button:disabled{opacity:.5}
 <div id="tienda" class="velo" hidden><div class="carta"><h2>Taller</h2><b id="t-dinero"></b><button id="t-motor"></button><button id="t-nitro"></button><button id="t-repara"></button><button id="t-clima"></button><button id="t-son"></button><button id="t-reinicia">Reiniciar historia</button><button id="t-salir">🚪 Salir de la partida</button><button id="t-cerrar" class="grande">VOLVER</button></div></div>
 <div id="inicio">
   <h1>BARRIO<br>LIBRE</h1>
-  <p>7 misiones en Puerto Bravo al atardecer: entregas, carreras, persecuciones y una noche de neón en el puerto. Gana dinero y mejora tu coche.</p>
+  <p id="desc-ciudad">7 misiones al atardecer: entregas, carreras, persecuciones y una noche de neón. Gana dinero y mejora tu coche.</p>
+  <div id="nivel"></div>
+  <div id="ciudades" role="radiogroup" aria-label="Elige tu ciudad"></div>
   <p><b>Izquierda:</b> palanca para caminar o girar.<br><b>Derecha:</b> subir, acelerar y frenar.</p>
   <div id="elige" role="radiogroup" aria-label="Elige tu personaje"></div>
   <input id="nombre" maxlength="14" placeholder="Tu nombre" aria-label="Tu nombre" autocomplete="off">
@@ -140,6 +147,62 @@ const N=6, PASO=46, CALLE=14, BLOQUE=PASO-CALLE, MITAD=N*PASO/2, BORDE=MITAD+CAL
 const linea=i=>-MITAD+i*PASO;           // centro de la calle i (0..N)
 const azar=(a,b)=>a+Math.random()*(b-a), elige=a=>a[Math.random()*a.length|0], lim=(v,a,b)=>Math.max(a,Math.min(b,v));
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+// ---------- ciudades por niveles: se desbloquean completando misiones ----------
+const CIUDADES=[
+ {id:'miami',n:'Miami',emoji:'🌴',req:0,letrero:'MIAMI',altura:1,palmeras:true,playa:true,
+  desc:'Miami al atardecer: playa, neón pastel, lowriders y superdeportivos.',
+  fachadas:[['#f6d7c3'],['#f2a65a','ladrillo'],['#fdf0d5'],['#a8dadc'],['#ffb4a2'],['#e5989b','ladrillo'],['#2a9d8f','vidrio'],['#457b9d','vidrio'],['#cdb4db'],['#bde0fe']],
+  locales:[['ABARROTES LA ESQUINA','#ff2e88'],['TAQUERÍA EL PUERTO','#ff8a00'],['FARMACIA DEL MAR','#00e5a0'],['REFACCIONES BRAVO','#00b7ff'],['CAFÉ MALECÓN','#ffcf3f'],['PAPELERÍA SOL','#b45cff']],
+  neones:[0xff2e88,0x00e5ff,0xffcf3f,0x7c4dff,0x00e5a0,0xff8a00],mar:0x12a5b8,arena:0xf0d9a8,bici:0x0e8f86,arbol:0x2e7d46,
+  autos:['ferrari','porsche','lambo','cheetah','lowrider','clasico','pickup'],
+  colores:[0xd81f3c,0xffd166,0xff7a00,0x9be15d,0x1b6fd8,0xfdf0d5,0x1b1d22,0xff2e88],
+  auto:{color:0xff2e88,tipo:'ferrari'},niebla:[0xf2c9bb,0xff7e7a,0x1b1035]},
+ {id:'losangeles',n:'Los Ángeles',emoji:'🎬',req:1,letrero:'LOS ANGELES',altura:.85,palmeras:true,playa:true,
+  desc:'Los Ángeles: sol dorado, palmeras, clásicos y descapotables.',
+  fachadas:[['#e8d5b5'],['#d9b98a','ladrillo'],['#f4e8d8'],['#c9d6c5'],['#e0ac86'],['#b98a5a','ladrillo'],['#5a7a8a','vidrio'],['#7a8a9a','vidrio'],['#e8c39a'],['#d8cfc0']],
+  locales:[['DINER 24 H','#ff8a00'],['TACOS EL SOL','#00e5a0'],['CINE ESTRELLA','#ff2e88'],['TALLER RUTA 66','#00b7ff'],['CAFÉ HOLLYWOOD','#ffcf3f'],['DISCOS VINILO','#b45cff']],
+  neones:[0xff8a00,0xff2e88,0xffcf3f,0x00e5a0,0x00b7ff,0xff5a3c],mar:0x1b7a9e,arena:0xe8cf9e,bici:0xd97706,arbol:0x3a7d44,
+  autos:['clasico','lowrider','porsche','lambo','cheetah','pickup','ferrari'],
+  colores:[0xff7a00,0xfdf0d5,0xd81f3c,0x1b6fd8,0xffd166,0x1b1d22,0x9be15d],
+  auto:{color:0xff7a00,tipo:'lambo'},niebla:[0xf2d5a8,0xff9a5c,0x241436]},
+ {id:'nuevayork',n:'Nueva York',emoji:'🗽',req:2,letrero:'NUEVA YORK',altura:1.9,palmeras:false,playa:false,
+  desc:'Nueva York: rascacielos, ladrillo, taxis amarillos y neón de Broadway.',
+  fachadas:[['#8a6a55','ladrillo'],['#6a5a4a','ladrillo'],['#9a8a7a'],['#5a6a7a','vidrio'],['#7a4a3a','ladrillo'],['#8a7a6a'],['#3a5a6e','vidrio'],['#2a4a5e','vidrio'],['#a89888'],['#6e7e8e']],
+  locales:[['DELI 24 H','#ffcf3f'],['PIZZA BROOKLYN','#ff5a3c'],['TEATRO NEÓN','#ff2e88'],['JOYERÍA 5TA AV','#00e5ff'],['CAFÉ CENTRAL','#00e5a0'],['LIBROS VIEJOS','#b45cff']],
+  neones:[0xffcf3f,0xff2e88,0x00e5ff,0xff5a3c,0x00e5a0,0xffffff],mar:0x2a4a5e,arena:0x8a8a8a,bici:0x2f8f5b,arbol:0x3f6d3a,
+  autos:['sedan','sedan','porsche','clasico','pickup','ferrari','lowrider'],
+  colores:[0xffc83d,0xffc83d,0x1b1d22,0xd8d8d6,0x5a6a7a,0xd81f3c,0x1b6fd8],
+  auto:{color:0xffc83d,tipo:'sedan'},niebla:[0xc9d2dc,0xe88a6a,0x0e1428]},
+ {id:'paris',n:'París',emoji:'🗼',req:3,letrero:'PARIS',altura:.7,palmeras:false,playa:false,
+  desc:'París: piedra crema, cafés, tejados grises y clásicos elegantes.',
+  fachadas:[['#f0e2c8'],['#e8d8b8'],['#f4ecd8'],['#dcc8a8'],['#e2d2b2'],['#cbb894'],['#8a9aa8','vidrio'],['#a8b4bc','vidrio'],['#efe0c0'],['#e6d6ae']],
+  locales:[['CAFÉ LUMIÈRE','#ffcf3f'],['BOULANGERIE','#ff8a00'],['LIBRAIRIE SEINE','#00b7ff'],['FLEURS ROSE','#ff2e88'],['BISTRO NUIT','#b45cff'],['PÂTISSERIE','#00e5a0']],
+  neones:[0xffcf3f,0xff8fb8,0xfff0c4,0xff8a00,0xc9a7ff,0x7fe7dc],mar:0x3a6a7a,arena:0xb8b0a0,bici:0x8a6d3b,arbol:0x4a7d4f,
+  autos:['clasico','porsche','ferrari','sedan','clasico','cheetah','pickup'],
+  colores:[0xd81f3c,0xfdf0d5,0x1b1d22,0x5a7a9e,0xc9a7ff,0xd8d8d6,0x8a2a3a],
+  auto:{color:0xd81f3c,tipo:'clasico'},niebla:[0xe8dcc8,0xf2a88a,0x1a1633]},
+ {id:'tokio',n:'Tokio',emoji:'🌸',req:4,letrero:'TOKIO 東京',altura:1.45,palmeras:false,playa:false,
+  desc:'Tokio: neón rosa y cian, cerezos, letreros luminosos y coches compactos.',
+  fachadas:[['#d8dce8'],['#b8c4d8'],['#e8d8e8'],['#9ab4cc','vidrio'],['#c8b8d8'],['#a8c8c0'],['#2a6a8e','vidrio'],['#1e4a6e','vidrio'],['#f0d8e0'],['#c4d4e4']],
+  locales:[['ラーメン RAMEN','#ff2e88'],['寿司 SUSHI','#00e5ff'],['カラオケ','#b45cff'],['コンビニ 24H','#00e5a0'],['アニメ ANIME','#ffcf3f'],['焼肉 YAKINIKU','#ff5a3c']],
+  neones:[0xff2e88,0x00e5ff,0xb45cff,0x00e5a0,0xffcf3f,0xff5a3c],mar:0x1e4a6e,arena:0x9aa4b4,bici:0xff2e88,arbol:0xf2a8c4,
+  autos:['cheetah','porsche','ferrari','lambo','sedan','clasico','pickup'],
+  colores:[0xfdf0d5,0xd81f3c,0x1b6fd8,0xff2e88,0x9be15d,0xffd166,0x1b1d22],
+  auto:{color:0xfdf0d5,tipo:'cheetah'},niebla:[0xd8c9e8,0xff7eb8,0x120a2e]},
+ {id:'cdmx',n:'Ciudad de México',emoji:'🌮',req:6,letrero:'CDMX',altura:1.1,palmeras:false,playa:false,
+  desc:'Ciudad de México: jacarandas, murales, tacos y lowriders.',
+  fachadas:[['#e8c39a'],['#d98a5a','ladrillo'],['#f4e0c0'],['#a8c8b8'],['#e5989b'],['#c46a4a','ladrillo'],['#3a7a8a','vidrio'],['#2a5a6e','vidrio'],['#d8b8d8'],['#bde0c8']],
+  locales:[['TAQUERÍA EL FARO','#00e5a0'],['TORTAS LA ESQUINA','#ff8a00'],['MERCADO SOL','#ff2e88'],['REFACCIONES CDMX','#00b7ff'],['CAFÉ JACARANDA','#b45cff'],['PANADERÍA LUNA','#ffcf3f']],
+  neones:[0x00e5a0,0xff2e88,0xffcf3f,0x00b7ff,0xb45cff,0xff8a00],mar:0x2a6a7a,arena:0xa89888,bici:0x2f8f5b,arbol:0x9a7ed8,
+  autos:['lowrider','clasico','sedan','pickup','porsche','cheetah','ferrari'],
+  colores:[0x2f8f5b,0xd81f3c,0xffd166,0xfdf0d5,0xff7a00,0x1b6fd8,0xff2e88],
+  auto:{color:0x2f8f5b,tipo:'lowrider'},niebla:[0xe8d5b8,0xff8a6a,0x1c1030]}
+];
+let misionesHechas=0, ciudadId='miami';
+try{misionesHechas=+localStorage.getItem('barrio-mision')||0;
+    ciudadId=localStorage.getItem('barrio-ciudad')||'miami'}catch(e){}
+let CIUDAD=CIUDADES.find(c=>c.id===ciudadId&&misionesHechas>=c.req)||CIUDADES[0];
+const nivelCiudad=CIUDADES.filter(c=>misionesHechas>=c.req).length;
 
 let render;
 try{render=new THREE.WebGLRenderer({canvas:$('c'),antialias:true})}
@@ -215,7 +278,7 @@ function fachada(base,tipo){
   const rt=new THREE.CanvasTexture(rug);rt.wrapS=rt.wrapT=THREE.RepeatWrapping;
   return std({map:t,emissiveMap:luces,emissive:0xffffff,emissiveIntensity:0,roughnessMap:rt,roughness:1,metalness:tipo==='vidrio'?.55:.05,envMapIntensity:tipo==='vidrio'?1.3:.6});
 }
-const fachadas=[fachada('#f6d7c3'),fachada('#f2a65a','ladrillo'),fachada('#fdf0d5'),fachada('#a8dadc'),fachada('#ffb4a2'),fachada('#e5989b','ladrillo'),fachada('#2a9d8f','vidrio'),fachada('#457b9d','vidrio'),fachada('#cdb4db'),fachada('#bde0fe')];
+const fachadas=CIUDAD.fachadas.map(f=>fachada(f[0],f[1]));
 function local(nombre,color){const m=std({roughness:.4,metalness:.2,map:lienzo(512,192,g=>{
   g.fillStyle='#1a1026';g.fillRect(0,0,512,192);g.fillStyle='#241536';g.fillRect(0,8,512,44);
   g.strokeStyle=color;g.lineWidth=4;g.shadowColor=color;g.shadowBlur=16;g.strokeRect(6,10,500,40);
@@ -223,7 +286,7 @@ function local(nombre,color){const m=std({roughness:.4,metalness:.2,map:lienzo(5
   const gr=g.createLinearGradient(0,60,0,180);gr.addColorStop(0,'#6b8494');gr.addColorStop(1,'#1c262e');
   for(const x of[18,190,362]){g.fillStyle=gr;g.fillRect(x,64,132,116);g.strokeStyle='#c8c8c8';g.lineWidth=4;g.strokeRect(x,64,132,116)}
   g.fillStyle='#c8c8c8';g.fillRect(254,64,3,116)})});m.emissiveMap=m.map;m.emissive.set(0xffffff);m.emissiveIntensity=0;return m}
-const locales=[['ABARROTES LA ESQUINA','#ff2e88'],['TAQUERÍA EL PUERTO','#ff8a00'],['FARMACIA DEL MAR','#00e5a0'],['REFACCIONES BRAVO','#00b7ff'],['CAFÉ MALECÓN','#ffcf3f'],['PAPELERÍA SOL','#b45cff']].map(a=>local(...a));
+const locales=CIUDAD.locales.map(a=>local(...a));
 
 // ---------- geometría estática unida por material ----------
 const lotes=new Map();
@@ -251,26 +314,26 @@ function cierra(){
 const mats={};
 const mat=c=>mats[c]||(mats[c]=std({color:col(c),roughness:.6}));
 // ---------- ciudad ----------
-let semillaCiudad=246813579;
+let semillaCiudad=246813579;for(const ch of CIUDAD.id)semillaCiudad=(semillaCiudad*31+ch.charCodeAt(0))|0;
 function azarCiudad(a,b){semillaCiudad|=0;semillaCiudad=semillaCiudad+0x6D2B79F5|0;
   let t=Math.imul(semillaCiudad^semillaCiudad>>>15,1|semillaCiudad);
   t=t+Math.imul(t^t>>>7,61|t)^t;const r=((t^t>>>14)>>>0)/4294967296;
   return a===undefined?r:a+r*(b-a)}
 const eligeCiudad=a=>a[azarCiudad()*a.length|0];
 const mAsf=std({map:tAsfalto,roughness:.68,envMapIntensity:.65,color:col(0xa8a49e)}), mBan=std({map:tBanqueta,roughness:.9}), mPasto=std({map:tPasto,roughness:1}),
- mArena=std({color:col(0xf0d9a8),roughness:1}), mGuarn=std({color:col(0x8d8a84),roughness:.9}),
+ mArena=std({color:col(CIUDAD.arena),roughness:1}), mGuarn=std({color:col(0x8d8a84),roughness:.9}),
  mBlanco=std({color:col(0xd8d6d0),roughness:.7}), mAmar=std({color:col(0xd9a521),roughness:.7}),
  mAzotea=std({color:col(0x77716a),roughness:.95}), mMetal=std({color:col(0x5c6166),roughness:.4,metalness:.8}),
  mTronco=std({color:col(0x7a5b40),roughness:1}), mLampara=std({color:col(0xfff0c4),emissive:col(0xffd98a),emissiveIntensity:.8});
 const tAgua=lienzo(256,256,(g,w,h)=>{g.fillStyle='#8080ff';g.fillRect(0,0,w,h);for(let i=0;i<900;i++){g.fillStyle=`rgba(${azarCiudad(80,180)|0},${azarCiudad(80,180)|0},255,.35)`;g.beginPath();g.ellipse(azarCiudad(8,w-8),azarCiudad(4,h-4),azarCiudad(3,9),azarCiudad(1,4),0,0,7);g.fill()}},false);
 tAgua.repeat.set(90,90);
-const mar=new THREE.Mesh(new THREE.PlaneGeometry(1400,1400),std({color:col(0x12a5b8),roughness:.08,metalness:.6,normalMap:tAgua}));
+const mar=new THREE.Mesh(new THREE.PlaneGeometry(1400,1400),std({color:col(CIUDAD.mar),roughness:.08,metalness:.6,normalMap:tAgua}));
 mar.rotation.x=-Math.PI/2;mar.position.y=-1.4;escena.add(mar);
 caja(BORDE*2+14,1.6,BORDE*2+14,mArena,0,-1,0,{sombra:false});
 caja(BORDE*2,.4,BORDE*2,mAsf,0,-.2,0,{tile:10,sombra:false});
 
 const plano=(w,d,m,x,z)=>caja(w,.02,d,m,x,.012,z,{sombra:false});
-const mBici=std({color:col(0x0e8f86),roughness:.8});
+const mBici=std({color:col(CIUDAD.bici),roughness:.8});
 for(let i=0;i<=N;i++){caja(1.15,.03,BORDE*2,mBici,linea(i)+5.7,.016,0,{sombra:false});
   caja(BORDE*2,.03,1.15,mBici,0,.016,linea(i)+5.7,{sombra:false})}
 for(let i=0;i<=N;i++)for(let j=0;j<N;j++){
@@ -287,6 +350,12 @@ const gHoja=new THREE.PlaneGeometry(4.2,1.5,8,1);
 {const p=gHoja.attributes.position;for(let i=0;i<p.count;i++){const t=(p.getX(i)+2.1)/4.2;p.setZ(i,0);p.setY(i,p.getY(i)*1);p.setZ(i,Math.sin(t*Math.PI*.8)*1.1-t*t*1.9)}
  gHoja.translate(2.1,0,0);gHoja.rotateX(-Math.PI/2);gHoja.computeVertexNormals()}
 function palmera(x,z){
+  if(!CIUDAD.palmeras){
+    pon3(gTronco,mTronco,x,1.1,z);pon3(gTronco,mTronco,x,2.3,z);
+    pon3(new THREE.IcosahedronGeometry(1.7,1),mat(CIUDAD.arbol),x,4.1,z);
+    pon3(new THREE.IcosahedronGeometry(1.15,1),mat(CIUDAD.arbol),x+.9,3.3,z+.4);
+    muros.push({x0:x-.3,x1:x+.3,z0:z-.3,z1:z+.3});return;
+  }
   const n=Math.round(azarCiudad(4,6)),cx=azarCiudad(-.12,.12),cz=azarCiudad(-.12,.12);let px=x,pz=z,y=.3;
   for(let k=0;k<n;k++){pon3(gTronco,mTronco,px,y+.6,pz,{rx:cz,rz:-cx});px+=cx*1.1;pz+=cz*1.1;y+=1.2}
   for(let k=0;k<9;k++)pon3(gHoja,mHoja,px,y+azarCiudad(-.1,.25),pz,{ry:k*.7+azarCiudad(-.2,.2),rz:azarCiudad(-.1,.35)});
@@ -301,7 +370,7 @@ function farol(x,z,ry){
 }
 
 const muros=[], puertas=[], mPuerta=std({color:col(0x12212b),roughness:.1,metalness:.7});
-const mNeones=[0xff2e88,0x00e5ff,0xffcf3f,0x7c4dff,0x00e5a0,0xff8a00].map(c=>new THREE.MeshBasicMaterial({color:c}));
+const mNeones=CIUDAD.neones.map(c=>new THREE.MeshBasicMaterial({color:c}));
 for(let i=0;i<N;i++)for(let j=0;j<N;j++){
   const cx=linea(i)+PASO/2, cz=linea(j)+PASO/2, m=BLOQUE/2;
   caja(BLOQUE,.25,BLOQUE,mBan,cx,.125,cz,{tile:5,sombra:false});
@@ -312,7 +381,7 @@ for(let i=0;i<N;i++)for(let j=0;j<N;j++){
    for(const s of[-.9,.9])caja(.12,.6,.55,mMetal,bx+s,.3,bz);
    pon3(new THREE.CylinderGeometry(.34,.28,.85,10),mat(0x1f7a6d),cx+m-1.6,.68,cz-m+1.6);
    caja(1.5,.55,1.5,mGuarn,cx+m-2.4,.52,cz+m-2.4);
-   pon3(new THREE.IcosahedronGeometry(.85,1),mat(0x2e7d46),cx+m-2.4,1.25,cz+m-2.4);
+   pon3(new THREE.IcosahedronGeometry(.85,1),mat(CIUDAD.arbol),cx+m-2.4,1.25,cz+m-2.4);
   }
   if((i*7+j*3)%11===4){
     caja(BLOQUE-6,.1,BLOQUE-6,mPasto,cx,.3,cz,{tile:6,sombra:false});
@@ -322,7 +391,7 @@ for(let i=0;i<N;i++)for(let j=0;j<N;j++){
   const t=(BLOQUE-6)/2;
   for(const [dx,dz] of [[-1,-1],[1,-1],[-1,1],[1,1]]){
     const w=t-azarCiudad(.3,1.6), d=t-azarCiudad(.3,1.6), centro=Math.max(0,1-Math.hypot(i-2.5,j-2.5)/3.2);
-    const pisos=Math.round(azarCiudad(2,3.6)+centro*azarCiudad(0,7)), h=pisos*3.2;
+    const pisos=Math.round(azarCiudad(2,3.6)+centro*azarCiudad(0,7)), h=pisos*3.2*CIUDAD.altura;
     const x=cx+dx*(t/2+.2), z=cz+dz*(t/2+.2), f=pisos>6?eligeCiudad(fachadas.slice(6)):eligeCiudad(fachadas.slice(0,6));
     const tl=azarCiudad()*locales.length|0;
     caja(w+.1,3.6,d+.1,locales[tl],x,2.05,z,{tile:w,tileY:3.6});
@@ -348,6 +417,7 @@ for(let k=0;k<56;k++){
   caja(w,h,w,eligeCiudad(fachadas),Math.sin(ang)*rad,h/2-2,Math.cos(ang)*rad,{tile:12.8,ry:ang,sombra:false});
 }
 const gSombrilla=new THREE.ConeGeometry(2.2,.8,10);
+if(CIUDAD.playa){
 for(let x=-BORDE+8;x<BORDE;x+=17)for(const s of[-1,1]){
   const z=s*(BORDE+8+azarCiudad(0,4)), colSom=eligeCiudad([0xff2e88,0x00c2a8,0xffd166,0xff8a00,0xcdb4db]);
   pon3(gPoste,mMetal,x,1.6,z);
@@ -367,6 +437,30 @@ for(let k=0;k<6;k++){
   caja(1.7,1,2.2,mat(0xffffff),x,-.1,z,{ry,sombra:false});
   pon3(gPoste,mMetal,x,2.4,z);
   caja(.08,4.6,2.6,mat(0xffffff),x,2.8,z+1.1,{ry,sombra:false});
+}
+}
+if(CIUDAD.id==='paris'){
+  const x=95,z=BORDE+42;
+  for(const[dx,dz]of[[-13,-13],[13,-13],[-13,13],[13,13]])
+    caja(3.2,42,3.2,mat(0x5a4a3a),x+dx*.55,21,z+dz*.55,{rz:dx>0?.16:-.16,rx:dz>0?-.16:.16,sombra:false});
+  caja(17,2.4,17,mat(0x5a4a3a),x,17,z,{sombra:false});
+  caja(11,2.2,11,mat(0x5a4a3a),x,31,z,{sombra:false});
+  caja(4.5,26,4.5,mat(0x5a4a3a),x,45,z,{sombra:false});
+  caja(.7,13,.7,mat(0x5a4a3a),x,64,z,{sombra:false});
+}
+if(CIUDAD.id==='tokio'){
+  const x=-95,z=BORDE+40;
+  for(let k=0;k<5;k++){
+    caja(15-k*2.2,6,15-k*2.2,mat(0xf0e6da),x,3+k*7.4,z,{sombra:false});
+    caja(19-k*2.6,1.4,19-k*2.6,mat(0x8a2a3a),x,6.6+k*7.4,z,{sombra:false});
+  }
+  caja(.8,12,.8,mat(0xffcf3f),x,42,z,{sombra:false});
+}
+if(CIUDAD.id==='nuevayork'){
+  const x=100,z=BORDE+46;
+  caja(17,64,17,eligeCiudad(fachadas),x,32,z,{tile:12.8,sombra:false});
+  caja(12,22,12,eligeCiudad(fachadas),x,75,z,{tile:12.8,sombra:false});
+  caja(1.2,24,1.2,mMetal,x,98,z,{sombra:false});
 }
 cierra();
 
@@ -749,9 +843,9 @@ jug={m:modeloPersona(0x9e2b3f,0x2b3f5c),x:linea(3)+5.8,z:linea(3)+12,a:0,t:0};
 
 jug.m.principal=true;jug.m.pj=miPj;
 jug.z+=azar(-9,2);jug.x+=azar(-.4,.4); // para no aparecer uno encima de otro
-const mio=nuevoCoche(0xff2e88,false,'ferrari');mio.ia=false;mio.x=linea(3)+4;mio.z=linea(3)+17;
+const mio=nuevoCoche(CIUDAD.auto.color,false,CIUDAD.auto.tipo);mio.ia=false;mio.x=linea(3)+4;mio.z=linea(3)+17;
 const miMoto=nuevoCoche(0x00c2a8,false,'moto');miMoto.ia=false;miMoto.x=linea(3)+7;miMoto.z=linea(3)+17;miMoto.a=.3;
-for(let k=0;k<28;k++){const c=nuevoCoche(eligeMundo([0xd81f3c,0xffd166,0xff7a00,0x9be15d,0x1b6fd8,0xfdf0d5,0x1b1d22,0xff2e88]),false,eligeMundo(['ferrari','porsche','lambo','cheetah','lowrider','clasico','pickup']));
+for(let k=0;k<28;k++){const c=nuevoCoche(eligeMundo(CIUDAD.colores),false,eligeMundo(CIUDAD.autos));
   c.eid=k;siembra(c,azarMundo)}
 
 const peatones=[];
@@ -811,7 +905,7 @@ cierra();
 {const tLetrero=lienzo(1024,192,g=>{g.fillStyle='#160a2a';g.fillRect(0,0,1024,192);
   g.strokeStyle='#00e5ff';g.lineWidth=6;g.shadowColor='#00e5ff';g.shadowBlur=22;g.strokeRect(14,14,996,164);
   g.textAlign='center';g.textBaseline='middle';g.font='900 104px sans-serif';
-  g.shadowColor='#ff2e88';g.shadowBlur=34;g.fillStyle='#fff';g.fillText('PUERTO BRAVO',512,100);});
+  g.shadowColor='#ff2e88';g.shadowBlur=34;g.fillStyle='#fff';g.font='900 '+(CIUDAD.letrero.length>9?78:104)+'px sans-serif';g.fillText(CIUDAD.letrero,512,100);});
  const letrero=new THREE.Mesh(new THREE.PlaneGeometry(46,8.6),new THREE.MeshBasicMaterial({map:tLetrero,side:THREE.DoubleSide}));
  letrero.position.set(PUERTO.x,11.5,BORDE+10);letrero.rotation.y=Math.PI;escena.add(letrero);
  for(const dx of[-18,18]){const poste=new THREE.Mesh(new THREE.CylinderGeometry(.35,.45,11,8),mMetal);
@@ -869,9 +963,9 @@ const mHalo=new THREE.PointsMaterial({map:tHalo,size:3.5,transparent:true,opacit
 // ---------- hora del día ----------
 let hora=0, horaMeta=0, horaPintada=-9;   // 0 mañana, 1 atardecer, 2 noche
 const HORAS=[
-  {sol:0xffe0d0,i:2.4,h:.95,y:.78,niebla:0xf2c9bb,env:1},
-  {sol:0xff6a3d,i:2.2,h:.62,y:.20,niebla:0xff7e7a,env:.7},
-  {sol:0x9d8bff,i:.5,h:.36,y:.55,niebla:0x1b1035,env:.16}];
+  {sol:0xffe0d0,i:2.4,h:.95,y:.78,niebla:CIUDAD.niebla[0],env:1},
+  {sol:0xff6a3d,i:2.2,h:.62,y:.20,niebla:CIUDAD.niebla[1],env:.7},
+  {sol:0x9d8bff,i:.5,h:.36,y:.55,niebla:CIUDAD.niebla[2],env:.16}];
 const luzCielo=escena.children.find(o=>o.isHemisphereLight);
 function ambiente(){
   const a=Math.min(1,Math.floor(hora)),b=a+1,f=hora-a,A=HORAS[a],B=HORAS[b],m=(k)=>A[k]+(B[k]-A[k])*f;
@@ -1325,7 +1419,7 @@ const SUPABASE_URL='https://wvpsmdvzdwijxxyfauho.supabase.co';
 const SUPABASE_CLAVE='sb_publishable_09ccweQ6Lok2Cn-LemoVrQ_hvLpM3jo';
 function salaSupabase(){
   if(!window.supabase)return null;
-  const sala=(new URLSearchParams(location.search).get('sala')||'ciudad').replace(/[^a-zA-Z0-9-]/g,'').slice(0,30);
+  const sala=(new URLSearchParams(location.search).get('sala')||CIUDAD.id).replace(/[^a-zA-Z0-9-]/g,'').slice(0,30);
   let yo='';try{yo=localStorage.getItem('barrio-id')||''}catch(e){}
   if(!yo){yo=Math.random().toString(36).slice(2,10);try{localStorage.setItem('barrio-id',yo)}catch(e){}}
   const vecinos=new Map();
@@ -1782,7 +1876,7 @@ function ajusta(){
   const p=new THREE.Vector2(innerWidth,$('juego').clientHeight||innerHeight).multiplyScalar(render.getPixelRatio()).floor();
   tEscena.setSize(p.x,p.y);tA.setSize(p.x>>2,p.y>>2);tB.setSize(p.x>>2,p.y>>2);const w=innerWidth,h=$('juego').clientHeight||innerHeight;render.setSize(w,h,false);cam.aspect=w/h;cam.fov=cam.aspect<.8?68:56;cam.updateProjectionMatrix()}
 addEventListener('resize',ajusta);ajusta();
-for(let k=0;k<14;k++){const c=nuevoCoche(eligeMundo([0xd81f3c,0xffd166,0xff7a00,0x9be15d,0x1b6fd8,0xfdf0d5,0xff2e88]),false,eligeMundo(['ferrari','porsche','lambo','cheetah','lowrider','clasico']));c.eid=100+k;c.ia=false;const i=1+(k%5),j=(k*2+(k/7|0))%6;c.x=linea(i)+5.4;c.z=linea(j)+13+(k%3)*7}
+for(let k=0;k<14;k++){const c=nuevoCoche(eligeMundo(CIUDAD.colores),false,eligeMundo(CIUDAD.autos));c.eid=100+k;c.ia=false;const i=1+(k%5),j=(k*2+(k/7|0))%6;c.x=linea(i)+5.4;c.z=linea(j)+13+(k%3)*7}
 for(let k=0;k<8;k++){const c=nuevoCoche(eligeMundo(PALETA),false,'moto');c.eid=200+k;c.ia=false;const i=(k*2+1)%7,j=(k*3+1)%6;c.x=linea(i)+6.2;c.z=linea(j)+10+(k%3)*9;c.a=entreMundo(-.4,.4)}
 hora=horaMeta=actual().hora===null?0:actual().hora;ambiente();actual().ini();
 jug.m.position.set(jug.x,0,jug.z);
@@ -1847,6 +1941,21 @@ function retratos(){
   render.setPixelRatio(antes_);ajusta();marcaPj();
 }
 $('nombre').value=miNombre;
+$('desc-ciudad').textContent=CIUDAD.desc+' Completa misiones para desbloquear la siguiente ciudad.';
+$('nivel').textContent='Nivel '+nivelCiudad+' de '+CIUDADES.length+' · '+misionesHechas+' misiones completadas';
+for(const c of CIUDADES){
+  const b=document.createElement('button'), abierta=misionesHechas>=c.req;
+  b.innerHTML=c.emoji+' '+c.n+(abierta?'':'<br>🔒 '+c.req+' misiones');
+  b.setAttribute('role','radio');b.setAttribute('aria-checked',c.id===CIUDAD.id);
+  if(!abierta)b.className='bloqueada';
+  b.addEventListener('click',()=>{
+    if(!abierta){$('desc-ciudad').textContent='🔒 '+c.n+' se desbloquea al completar '+c.req+' misiones. Llevas '+misionesHechas+'.';return}
+    if(c.id===CIUDAD.id)return;
+    try{localStorage.setItem('barrio-ciudad',c.id)}catch(e){}
+    location.reload();
+  });
+  $('ciudades').append(b);
+}
 conecta();
 $('correr').addEventListener('click',()=>{
   miNombre=$('nombre').value.trim().slice(0,14);try{localStorage.setItem('barrio-nombre',miNombre)}catch(e){}
