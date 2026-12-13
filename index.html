@@ -754,16 +754,16 @@ function posaMoto(g,a){
     g.updateMatrixWorld(true);
     const eje=new THREE.Vector3(Math.cos(a),0,-Math.sin(a));
     const gira=(n,ang)=>{
-      const b=h[n];if(!b||!b.parent)return;
+      const b=h[n];if(!b||!b.parent)return;g.updateMatrixWorld(true);
       const qp=new THREE.Quaternion();b.parent.getWorldQuaternion(qp);
       const qw=new THREE.Quaternion().setFromAxisAngle(eje,ang);
       const ql=qp.clone().invert().multiply(qw).multiply(qp);
       b.quaternion.premultiply(ql);
     };
-    gira('Spine',-.3);gira('Spine1',-.22);gira('Spine2',-.14);
-    gira('Neck',.32);gira('Head',.14);
-    gira('LeftArm',1.18);gira('RightArm',1.18);
-    gira('LeftForeArm',-.28);gira('RightForeArm',-.28);
+    gira('Spine',.3);gira('Spine1',.22);gira('Spine2',.14);
+    gira('Neck',-.32);gira('Head',-.14);
+    gira('LeftArm',-1.18);gira('RightArm',-1.18);
+    gira('LeftForeArm',.28);gira('RightForeArm',.28);
     gira('LeftUpLeg',-1.3);gira('RightUpLeg',-1.3);
     gira('LeftLeg',1.2);gira('RightLeg',1.2);
     gira('LeftFoot',-.15);gira('RightFoot',-.15);
