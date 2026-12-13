@@ -762,8 +762,8 @@ function posaMoto(g,a){
     };
     gira('Spine',.42);gira('Spine1',.3);gira('Spine2',.18);
     gira('Neck',-.32);gira('Head',-.14);
-    gira('LeftArm',-2.05);gira('RightArm',-2.05);
-    gira('LeftForeArm',.55);gira('RightForeArm',.55);
+    gira('LeftArm',-2.45);gira('RightArm',-2.45);
+    gira('LeftForeArm',.75);gira('RightForeArm',.75);
     gira('LeftUpLeg',-1.3);gira('RightUpLeg',-1.3);
     gira('LeftLeg',1.2);gira('RightLeg',1.2);
     gira('LeftFoot',-.15);gira('RightFoot',-.15);
@@ -1740,7 +1740,7 @@ function actualiza(dt){
     if(!dentro)for(const c of coches){const d=dist(c,jug);if(d<2.2&&d>.01){jug.x=c.x+(jug.x-c.x)/d*2.2;jug.z=c.z+(jug.z-c.z)/d*2.2}}
   }
   if(conduce&&conduce.tipo==='moto'){
-    jug.m.position.set(jug.x-Math.sin(conduce.a)*.58,.08,jug.z-Math.cos(conduce.a)*.58);
+    jug.m.position.set(jug.x-Math.sin(conduce.a)*.66,.08,jug.z-Math.cos(conduce.a)*.66);
   }else jug.m.position.set(jug.x,0,jug.z);
   jug.m.rotation.y=conduce?conduce.a:jug.a;
   if(jug.m.cuerpo)jug.m.cuerpo.rotation.x=0;
