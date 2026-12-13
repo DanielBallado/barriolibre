@@ -751,14 +751,18 @@ function anima(g,nombre,ritmo){
 function posaMoto(g){
   const h=g.huesos;
   if(h&&h.LeftUpLeg){
-    const gira=(n,x,z)=>{const b=h[n];if(b){b.rotation.x=x;if(z!==undefined)b.rotation.z=z}};
-    gira('Spine',-.38);gira('Spine1',-.28);gira('Spine2',-.18);
-    gira('Neck',.42);gira('Head',.18);
-    gira('LeftArm',-1.28,.22);gira('RightArm',-1.28,-.22);
-    gira('LeftForeArm',-.22);gira('RightForeArm',-.22);
-    gira('LeftUpLeg',1.48,.2);gira('RightUpLeg',1.48,-.2);
-    gira('LeftLeg',-1.38);gira('RightLeg',-1.38);
-    gira('LeftFoot',.28);gira('RightFoot',.28);
+    const gira=(n,x,z)=>{
+      const b=h[n];if(!b)return;
+      if(x)b.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),x));
+      if(z)b.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),z));
+    };
+    gira('Spine',-.3);gira('Spine1',-.22);gira('Spine2',-.14);
+    gira('Neck',.34);gira('Head',.14);
+    gira('LeftArm',-1.18,.2);gira('RightArm',-1.18,-.2);
+    gira('LeftForeArm',-.3);gira('RightForeArm',-.3);
+    gira('LeftUpLeg',-1.32,.18);gira('RightUpLeg',-1.32,-.18);
+    gira('LeftLeg',1.22);gira('RightLeg',1.22);
+    gira('LeftFoot',-.18);gira('RightFoot',-.18);
     return;
   }
   if(g.pies){
@@ -1732,7 +1736,7 @@ function actualiza(dt){
     if(!dentro)for(const c of coches){const d=dist(c,jug);if(d<2.2&&d>.01){jug.x=c.x+(jug.x-c.x)/d*2.2;jug.z=c.z+(jug.z-c.z)/d*2.2}}
   }
   if(conduce&&conduce.tipo==='moto'){
-    jug.m.position.set(jug.x-Math.sin(conduce.a)*.3,.2,jug.z-Math.cos(conduce.a)*.3);
+    jug.m.position.set(jug.x-Math.sin(conduce.a)*.34,.12,jug.z-Math.cos(conduce.a)*.34);
   }else jug.m.position.set(jug.x,0,jug.z);
   jug.m.rotation.y=conduce?conduce.a:jug.a;
   if(jug.m.cuerpo)jug.m.cuerpo.rotation.x=0;
