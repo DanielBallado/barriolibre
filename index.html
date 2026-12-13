@@ -734,7 +734,7 @@ function viste(g){
     g.huesos={};
     m.traverse(o=>{
       if(o.isMesh){o.frustumCulled=false;o.castShadow=!!g.principal;o.receiveShadow=false;if(ropa)o.material=ropa}
-      if(o.isBone)g.huesos[o.name.replace('mixamorig:','')]=o;
+      if(o.isBone)g.huesos[o.name.replace(/mixamorig:?/,'')]=o;
     });
     g.cuerpo.add(m);g.mix=new THREE.AnimationMixer(m);g.acc={};
     for(const c of esS?clips2:clips)g.acc[c.name]=g.mix.clipAction(c);
