@@ -537,7 +537,7 @@ function modeloMoto(color){
   cubo(.44,.17,1.05,mGoma,0,1.0,-.68,g);
   cubo(.52,.48,.75,mGoma,0,.48,.05,g);
   const horquilla=cubo(.13,1.25,.13,mCromo,0,.78,1.02,g);horquilla.rotation.x=.38;
-  cubo(.9,.08,.08,mGoma,0,1.32,.78,g);
+  cubo(.9,.08,.08,mGoma,0,1.24,.6,g);
   cubo(.34,.28,.14,mFaro,0,1.08,1.14,g);
   cubo(.3,.14,.1,mCalavera,0,.92,-1.28,g);
   cubo(.15,.15,1.15,mCromo,.3,.42,-.6,g);
@@ -545,8 +545,8 @@ function modeloMoto(color){
   const parabrisas=cubo(.44,.6,.04,mCristal,0,1.38,1.0,g);parabrisas.rotation.x=-.35;
   cubo(.3,.07,.85,p,0,.9,1.2,g);cubo(.32,.06,.6,p,0,.95,-1.12,g);
   cubo(.05,.3,.3,mCromo,.1,.43,1.18,g);cubo(.05,.3,.3,mCromo,.1,.43,-1.08,g);
-  for(const x of[-.52,.52]){const espejo=cubo(.05,.05,.4,mGoma,x,1.42,.72,g);espejo.rotation.z=x>0?-.5:.5;
-    cubo(.2,.13,.05,mGoma,x*1.25,1.56,.72,g)}
+  for(const x of[-.52,.52]){const espejo=cubo(.05,.05,.4,mGoma,x,1.34,.56,g);espejo.rotation.z=x>0?-.5:.5;
+    cubo(.2,.13,.05,mGoma,x*1.25,1.48,.56,g)}
   const escape=cubo(.16,.16,1.0,mCromo,.34,.62,-.85,g);escape.rotation.x=.18;
   g.ruedas=[];
   for(const z of[-1.08,1.18]){
@@ -1740,7 +1740,7 @@ function actualiza(dt){
     if(!dentro)for(const c of coches){const d=dist(c,jug);if(d<2.2&&d>.01){jug.x=c.x+(jug.x-c.x)/d*2.2;jug.z=c.z+(jug.z-c.z)/d*2.2}}
   }
   if(conduce&&conduce.tipo==='moto'){
-    jug.m.position.set(jug.x-Math.sin(conduce.a)*.66,.08,jug.z-Math.cos(conduce.a)*.66);
+    jug.m.position.set(jug.x-Math.sin(conduce.a)*.28,.08,jug.z-Math.cos(conduce.a)*.28);
   }else jug.m.position.set(jug.x,0,jug.z);
   jug.m.rotation.y=conduce?conduce.a:jug.a;
   if(jug.m.cuerpo)jug.m.cuerpo.rotation.x=0;
