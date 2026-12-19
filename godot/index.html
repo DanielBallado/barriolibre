@@ -97,21 +97,10 @@ body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":23680,"index.wasm":35376909},"focusCanvas":true,"gdextensionLibs":[]};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":24064,"index.wasm":35376909},"focusCanvas":true,"gdextensionLibs":[]};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
-(function(){
-  const fetchOriginal = window.fetch.bind(window);
-  let wasmPromise = null;
-  window.fetch = function(input, init){
-    const url = typeof input === 'string' ? input : input.url;
-    if (url && url.endsWith('index.wasm')) {
-      if (!wasmPromise) wasmPromise = fetchOriginal('index.wasm.gz').then(async r => await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
-      return wasmPromise.then(buf => new Response(buf.slice(0), {headers:{'Content-Type':'application/wasm'}}));
-    }
-    return fetchOriginal(input, init);
-  };
-})();
+(function(){const f=window.fetch.bind(window);let w=null;window.fetch=function(i,n){const u=typeof i==='string'?i:i.url;if(u&&u.endsWith('index.wasm')){if(!w)w=f('index.wasm.gz').then(async r=>await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());return w.then(b=>new Response(b.slice(0),{headers:{'Content-Type':'application/wasm'}}));}return f(i,n);};})();
 
 (function () {
 	const statusOverlay = document.getElementById('status');
