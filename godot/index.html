@@ -97,22 +97,16 @@ body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":23840,"index.wasm":35376909},"focusCanvas":true,"gdextensionLibs":[]};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":23680,"index.wasm":35376909},"focusCanvas":true,"gdextensionLibs":[]};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
-// El wasm viaja comprimido (8 MB) para caber en GitHub; se descomprime al vuelo.
 (function(){
   const fetchOriginal = window.fetch.bind(window);
   let wasmPromise = null;
   window.fetch = function(input, init){
     const url = typeof input === 'string' ? input : input.url;
     if (url && url.endsWith('index.wasm')) {
-      if (!wasmPromise) {
-        wasmPromise = fetchOriginal('index.wasm.gz').then(async r => {
-          const stream = r.body.pipeThrough(new DecompressionStream('gzip'));
-          return await new Response(stream).arrayBuffer();
-        });
-      }
+      if (!wasmPromise) wasmPromise = fetchOriginal('index.wasm.gz').then(async r => await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
       return wasmPromise.then(buf => new Response(buf.slice(0), {headers:{'Content-Type':'application/wasm'}}));
     }
     return fetchOriginal(input, init);
