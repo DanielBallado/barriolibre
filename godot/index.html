@@ -97,7 +97,7 @@ body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":23552,"index.wasm":35376909},"focusCanvas":true,"gdextensionLibs":[]};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":23840,"index.wasm":35376909},"focusCanvas":true,"gdextensionLibs":[]};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 // El wasm viaja comprimido (8 MB) para caber en GitHub; se descomprime al vuelo.
@@ -110,8 +110,7 @@ const engine = new Engine(GODOT_CONFIG);
       if (!wasmPromise) {
         wasmPromise = fetchOriginal('index.wasm.gz').then(async r => {
           const stream = r.body.pipeThrough(new DecompressionStream('gzip'));
-          const buf = await new Response(stream).arrayBuffer();
-          return buf;
+          return await new Response(stream).arrayBuffer();
         });
       }
       return wasmPromise.then(buf => new Response(buf.slice(0), {headers:{'Content-Type':'application/wasm'}}));
